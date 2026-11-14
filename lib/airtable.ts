@@ -224,13 +224,6 @@ export function mapPersonRecord(record: {
   };
 }
 
-export async function fetchAllPeople(): Promise<Person[]> {
-  const records = await listAllRecords<PersonFields>("People");
-  return records
-    .map(mapPersonRecord)
-    .filter((person): person is Person => person !== null);
-}
-
 export async function getPersonById(id: string): Promise<Person | null> {
   const record = await getRecord<PersonFields>("People", id);
   if (!record) return null;
@@ -276,6 +269,8 @@ export interface DonationFields {
   "Donor Email"?: string;
   Items?: string;
   "Linked Project"?: string[];
+  /** Optional Team credit: the Team Projects row this gift was made through. */
+  "Linked Team Project"?: string[];
 }
 
 const OPTIONAL_DONATION_FIELDS = [
@@ -318,6 +313,7 @@ export interface Donation {
   transactionId: string | null;
   items: string | null;
   projectId: string | null;
+  teamProjectId: string | null;
 }
 
 function mapDonationRecord(record: {
@@ -347,51 +343,7 @@ function mapDonationRecord(record: {
     transactionId: record.fields["Givebutter Transaction ID"]?.trim() || null,
     items: record.fields.Items?.trim() || null,
     projectId: record.fields["Linked Project"]?.[0] ?? null,
-  };
-}
-
-/**
- * Donations credited to a Person. Linked-record ID filters are unreliable in
- * Airtable formulas, so we pull Donations and match Linked Person in memory.
- */
-export async function getDonationsForPerson(
-  personId: string,
-  options?: { limit?: number }
-): Promise<Donation[]> {
-  const limit = options?.limit ?? 5;
-  const records = await listAllRecords<DonationFields>("Donations");
-
-  const matched = records
-    .filter(
-      (record) =>
-        (record.fields["Linked Person"] ?? []).includes(personId) &&
-        countsTowardTotals(record.fields.Status)
-    )
-    .map(mapDonationRecord)
-    .sort(
-      (a, b) =>
-        new Date(b.donationDate).getTime() - new Date(a.donationDate).getTime()
-    );
-
-  return matched.slice(0, limit);
-}
-
-/** Sum of Value for all donations linked to this Person. */
-export async function getAmountRaisedForPerson(
-  personId: string
-): Promise<number> {
-  const donations = await getDonationsForPerson(personId, { limit: 10_000 });
-  return donations.reduce((sum, donation) => sum + donation.value, 0);
-}
-
-export async function getPersonFundraisingStats(personId: string): Promise<{
-  amountRaised: number;
-  recentDonations: Donation[];
-}> {
-  const donations = await getDonationsForPerson(personId, { limit: 10_000 });
-  return {
-    amountRaised: donations.reduce((sum, donation) => sum + donation.value, 0),
-    recentDonations: donations.slice(0, 5),
+    teamProjectId: record.fields["Linked Team Project"]?.[0] ?? null,
   };
 }
 
@@ -411,6 +363,7 @@ export async function createDonation(options: {
   source?: string;
   items?: string;
   projectId?: string;
+  teamProjectId?: string;
 }): Promise<{ id: string; fields: DonationFields }> {
   const fields: DonationFields = {
     Value: options.value,
@@ -423,6 +376,7 @@ export async function createDonation(options: {
   if (options.transactionId?.trim()) fields["Givebutter Transaction ID"] = options.transactionId.trim();
   if (options.items?.trim()) fields.Items = options.items.trim();
   if (options.projectId) fields["Linked Project"] = [options.projectId];
+  if (options.teamProjectId) fields["Linked Team Project"] = [options.teamProjectId];
 
   if (options.personId) {
     fields["Linked Person"] = [options.personId];
@@ -475,7 +429,7 @@ export async function createDonation(options: {
 }
 
 
-async function updateRecord<TFields extends object>(table: string, id: string, fields: TFields) {
+export async function updateRecord<TFields extends object>(table: string, id: string, fields: TFields) {
   const { apiKey, baseId } = getConfig();
   const res = await fetch(`${AIRTABLE_API_URL}/${baseId}/${encodeURIComponent(table)}/${id}`, {
     method: "PATCH",
@@ -494,6 +448,17 @@ export async function fetchAllDonations(): Promise<Donation[]> {
     .sort((a, b) => new Date(b.donationDate).getTime() - new Date(a.donationDate).getTime());
 }
 
-export async function updateDonation(id: string, fields: Partial<DonationFields>) {
-  await updateRecord("Donations", id, fields);
+/**
+ * Upload a small file straight into an attachment field on a record.
+ * Airtable's content API takes base64 files up to 5 MB.
+ */
+export async function uploadAttachment(recordId: string, field: string, file: { contentType: string; base64: string; filename: string }) {
+  const { apiKey, baseId } = getConfig();
+  const res = await fetch(`https://content.airtable.com/v0/${baseId}/${recordId}/${encodeURIComponent(field)}/uploadAttachment`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ contentType: file.contentType, file: file.base64, filename: file.filename }),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Airtable upload failed (${res.status}): ${await res.text()}`);
 }
