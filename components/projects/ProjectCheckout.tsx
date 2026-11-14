@@ -22,13 +22,13 @@ export function ProjectCheckout({ total, projectSlug }: { total: number; project
 
   if (finished) {
     return (
-      <div className="mt-5 rounded-xl border-2 border-border p-5 text-center">
+      <div className="mt-5 rounded-lg border border-border p-5 text-center">
         <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600" aria-hidden />
         <p className="mt-2 text-lg font-semibold text-foreground">Thank you!</p>
         <p className={`${typography.bodySmall} mt-1 text-muted-foreground`}>
           Your gift will show on the project once Givebutter confirms it, usually within a few minutes.
         </p>
-        <Link href={`/projects/${projectSlug}`} className={`mt-4 inline-flex h-10 items-center rounded-lg px-4 ${typography.button} ${typography.buttonPrimary}`}>
+        <Link href={`/projects/${projectSlug}`} className={`mt-4 inline-flex h-10 items-center rounded-md px-4 ${typography.button} ${typography.buttonPrimary}`}>
           Back to the project
         </Link>
       </div>
