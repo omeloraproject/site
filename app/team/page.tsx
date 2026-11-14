@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
+import { PageHero } from "@/components/page-hero";
+import { TeamGrid } from "@/components/team-grid";
+import { getTeam } from "@/lib/team";
+import "../home.css";
+import "../site-pages.css";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/team" },
+  title: "Leadership | Omelora",
+  description: "Meet the youth leaders who run Omelora's programs, chapters and partnerships.",
+};
+
+const getCachedTeam = unstable_cache(() => getTeam().catch((err) => (console.error("[team]", err), [])), ["team-page"], {
+  revalidate: 300,
+});
+
+export default async function TeamPage() {
+  const team = await getCachedTeam();
+  return (
+    <>
+      <PageHero title="Leadership" lead="Omelora is youth-led from the top. Meet the leaders behind our programs." />
+      <section className="sp-section">
+        <div className="sp-wrap">
+          {team.length > 0 ? <TeamGrid members={team} /> : <p className="sp-prose">Our leadership page is being updated.</p>}
+        </div>
+      </section>
+    </>
+  );
+}
