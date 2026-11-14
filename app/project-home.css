@@ -1,0 +1,164 @@
+/* Home page. Flat: no shadows, no hover motion.
+   Color jobs: --band is the one Omelora blue for both bands. --navy is for headings, tab labels and money.
+   --blue is for text links on white. --sun (yellow) is only for primary actions. */
+.oh {--sky:#eef6fc;--sky-2:#cfe6f8;--blue:#0a6fd1;--band:#0099ff;--navy:#10245a;--ink:#262626;--muted:#555;--sun:#ffc531;
+  background:#fff;color:var(--ink);padding:0 max(7vw,calc((100vw - 1040px)/2));overflow:clip}
+.oh h1,.oh h2 {font-family:Deacon,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:0;line-height:1.05;color:var(--navy);text-wrap:balance}
+.oh h3,.oh summary {line-height:1.25;text-wrap:balance}
+.oh a:hover,.oh summary:hover {text-decoration:underline;text-underline-offset:.22em}
+
+/* Hero */
+.oh-hero {position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.2fr) minmax(0,1fr);align-items:center;gap:1.5rem 2rem;text-align:center;padding:clamp(2rem,3.5vw,3rem) 0 1.75rem}
+.oh-hero>* {position:relative;z-index:1}
+
+/* Place circles: small, with a slight stagger */
+.oh-places {display:flex;flex-direction:column;align-items:center;gap:1.4rem}
+.oh-place {position:relative;width:100%}
+.oh-place .cbadge {max-width:112px;padding-bottom:1rem}
+.oh-place .cbadge-label {font-size:.82rem;padding:.3rem .6rem .22rem;min-width:84%}
+.oh-places-left .oh-place:nth-child(2) {transform:translateX(28%)}
+.oh-places-right .oh-place:nth-child(1) {transform:translateX(-28%)}
+
+/* Copy: the headline sits on two lines */
+.oh-copy {display:flex;flex-direction:column;align-items:center;margin:0 auto;max-width:48rem}
+.oh h1 {font-family:var(--font-body);font-weight:800;letter-spacing:-.02em;font-size:clamp(2.3rem,4.6vw,3.6rem);color:#111}
+.oh h1 em {display:block;font-style:normal}
+.oh-copy p {max-width:32em;font-size:clamp(1.15rem,1.6vw,1.4rem);line-height:1.5;color:#111;margin:1.1rem 0 1.5rem}
+.oh-actions {display:flex;align-items:center;justify-content:center;gap:.7rem;flex-wrap:wrap;font-weight:700}
+.oh-actions a {display:inline-flex;align-items:center;gap:.5rem;min-height:46px;border-radius:99px;padding:.7rem 1.3rem}
+.oh-actions a.is-projects {background:var(--sun);color:var(--ink)}
+.oh-actions a.is-teams {background:#fff;color:var(--navy);border:1.5px solid var(--sky-2)}
+/* Holiday Service Challenge button: a little snowy scene. Snow dots in a pale winter sky, a snowbank along the bottom. */
+.oh-actions a.is-holiday {position:relative;overflow:hidden;color:var(--navy);border:1.5px solid #a9d8f5;
+  background:
+    radial-gradient(circle at 8% 28%,#fff 0 2.5px,transparent 3px),
+    radial-gradient(circle at 21% 58%,#fff 0 2px,transparent 2.5px),
+    radial-gradient(circle at 35% 20%,#fff 0 2.5px,transparent 3px),
+    radial-gradient(circle at 52% 45%,#fff 0 2px,transparent 2.5px),
+    radial-gradient(circle at 68% 18%,#fff 0 2.5px,transparent 3px),
+    radial-gradient(circle at 83% 50%,#fff 0 2px,transparent 2.5px),
+    radial-gradient(circle at 95% 24%,#fff 0 2.5px,transparent 3px),
+    radial-gradient(ellipse 38% 40% at 15% 108%,#fff 97%,transparent 100%),
+    radial-gradient(ellipse 45% 38% at 55% 112%,#f4f9fe 97%,transparent 100%),
+    radial-gradient(ellipse 35% 42% at 92% 106%,#fff 97%,transparent 100%),
+    linear-gradient(#9fd8f8,#cdebfb)}
+.oh-actions a.is-holiday:hover {border-color:var(--navy)}
+
+/* Partner logos: one slim row across the bottom of the hero. Grayscale plus very high contrast turns each logo black; multiply drops white backgrounds */
+.oh-logos {grid-column:1/-1;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1rem 2.5rem;margin-top:.75rem;padding-top:1.5rem;border-top:1px solid #ececec}
+.oh-logos li {opacity:.6}
+.oh-logos img {display:block;height:28px;width:auto;max-width:150px;object-fit:contain;filter:grayscale(1) brightness(.6) contrast(20);mix-blend-mode:multiply}
+.oh-logos img[src$="kiwanis.png"] {height:40px}
+.oh-logos span {display:block;font-weight:800;font-size:1.1rem;letter-spacing:-.02em;color:#000;white-space:nowrap}
+
+/* Phone: intro first, then all four places in one row, then the logos */
+@media(max-width:900px){
+  .oh-hero{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5rem .6rem}
+  .oh-copy{grid-column:1/-1;grid-row:1}
+  .oh-places{display:contents}
+  .oh-place{grid-row:2;transform:none!important}
+  .oh-place .cbadge{max-width:84px;padding-bottom:.8rem}
+  .oh-place .cbadge-label{font-size:.62rem;padding:.25rem .35rem .18rem;min-width:100%}
+  .oh-logos{grid-row:3;gap:.9rem 1.6rem}
+  .oh-logos img{height:22px}.oh-logos img[src$="kiwanis.png"]{height:32px}.oh-logos span{font-size:.95rem}
+}
+
+
+/* Section frame */
+.oh-block {padding:clamp(3rem,5vw,4.5rem) 0;scroll-margin-top:5rem}
+.oh-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem 1.5rem;width:100%;margin-bottom:1.8rem}
+.oh h2 {font-size:clamp(1.8rem,3.2vw,2.6rem)}
+.oh-heading>a {display:inline-flex;align-items:center;min-height:42px;padding:0 1.1rem;border-radius:99px;background:#fff;border:1.5px solid var(--sky-2);color:var(--ink);font-weight:700;font-size:.92rem}
+.oh-block>p {color:var(--muted)}
+
+/* Projects: photo, flag and country, name */
+/* Projects gallery: same width as the How row above. Photo, country, name, club credit */
+.oh-gallery {max-width:880px;margin:-1px auto 0;background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax);padding:2rem 0 2.5rem}
+.oh-gallery .oh-heading {margin-bottom:.9rem}
+/* Lighter section headings: DM Sans Bold in caps (Deacon only comes in Black) */
+.oh-gallery h2,.oh .oh-howrow h3 {font-family:var(--font-body);font-weight:700;letter-spacing:-.01em}
+.oh-gallery .oh-heading>a {min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--blue);font-size:1rem}
+.oh-gallery .oh-heading>a:hover {text-decoration:underline}
+.oh .oh-gallery h2 {text-transform:none;font-size:1.4rem;letter-spacing:-.01em;color:#111}
+/* Project cards: photo on top, then title, summary and a Teams line. Subgrid lines up each part across the row */
+
+/* Teams: blue band, leaderboard panel on the left, fundraiser photos on the right, then an invitation */
+.oh-teams {margin-top:-1px;background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax);padding:.5rem 0 2.5rem;scroll-margin-top:5rem;color:#111}
+.oh-teams-grid {max-width:880px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+.oh-board {background:#fff;color:#111;border:1px solid var(--sky-2);border-radius:1rem;padding:.6rem 1.6rem}
+.oh .oh-teams-title {max-width:880px;margin:0 auto .9rem;font-family:var(--font-body);font-weight:700;text-transform:none;letter-spacing:-.01em;font-size:1.4rem;color:#111}
+.oh-board ol {list-style:none}
+.oh-board li {display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:1rem;align-items:center;padding:1rem 0;border-top:1px solid #e6eef7}
+.oh-board li:first-child {border-top:0}
+/* Team logo as a round icon, initials when there is no logo. */
+.oh-team-logo {display:block;width:56px;height:56px;border-radius:99px;overflow:hidden;background:var(--sky);border:1px solid #e6eef7}
+.oh-team-logo img {width:100%;height:100%;object-fit:cover}
+.oh-team-logo span {display:grid;place-items:center;width:100%;height:100%;font-weight:800;color:var(--navy)}
+.oh-team {display:flex;flex-direction:column;gap:.2rem;min-width:0}
+.oh-team>a {font-weight:800;font-size:1.15rem;line-height:1.25;color:#111}
+.oh-team small {display:flex;flex-wrap:wrap;gap:.2rem .8rem;font-size:.92rem}
+.oh-team small a {color:var(--blue)}
+.oh-board strong {text-align:right;font-variant-numeric:tabular-nums;font-size:2rem;line-height:1;font-weight:800;color:#111;white-space:nowrap}
+.oh-board strong span {display:block;margin-top:.25rem;font-size:.85rem;font-weight:600;color:var(--muted)}
+.oh-empty {color:var(--muted)}
+.oh-teams-photos>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.oh-teams-photo {position:relative;aspect-ratio:4/5;border-radius:.8rem;overflow:hidden;background:var(--sky)}
+.oh-teams-photo img {object-fit:cover}
+.oh-teams-photos figcaption {margin-top:.5rem;font-size:.85rem;color:var(--muted)}
+.oh-join {max-width:880px;margin:2rem auto 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.8rem 1.4rem;text-align:center}
+.oh-join p {font-size:1.1rem;font-weight:600;color:#111}
+.oh-join a {display:inline-flex;align-items:center;min-height:46px;padding:0 1.3rem;border-radius:99px;background:var(--sun);color:var(--ink);font-weight:700}
+@media(max-width:760px){.oh-teams-grid{grid-template-columns:1fr}.oh-board{padding:1.1rem 1.1rem}.oh-board strong{font-size:1.6rem}.oh-team>a{font-size:1.05rem}.oh-board li{grid-template-columns:44px minmax(0,1fr) auto}.oh-team-logo{width:44px;height:44px}}
+
+
+/* How it works: blue band, Why / How / Where text tabs, then the selected panel */
+.oh-steps {background:var(--band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax);padding:28px 0 2.5rem;text-align:center;scroll-margin-top:5rem;color:#fff}
+.oh-tabs {display:flex;justify-content:center;gap:.5rem;margin-bottom:18px}
+.oh-tabs button {position:relative;min-height:48px;padding:0 1rem;border:0;background:transparent;color:#fff;opacity:.8;font:inherit;font-weight:700;font-size:1.4rem;cursor:pointer;border-radius:.4rem}
+.oh-tabs button[aria-selected="true"] {opacity:1;font-weight:800}
+.oh-tabs button[aria-selected="true"]::after {content:"";position:absolute;left:1rem;right:1rem;bottom:4px;height:3px;border-radius:3px;background:#fff}
+.oh-tabs button:focus-visible {outline:3px solid var(--ink);outline-offset:2px;opacity:1}
+.oh-tabpanel {max-width:880px;margin:0 auto}
+
+/* How: one row of photos with captions underneath */
+.oh-howrow {list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px;margin:0 auto}
+.oh-howrow li {display:flex;flex-direction:column;background:#fff;border-radius:.9rem;overflow:hidden;padding:8px 8px 0}
+.oh-howrow li>div:last-child {padding:11px 2px;text-align:center}
+.oh-step-img {position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:.6rem;background:var(--sky)}
+.oh-step-img img {object-fit:cover;object-position:50% 35%}
+.oh-howrow h3 {font-family:Deacon,sans-serif;font-weight:900;text-transform:none;font-size:1.15rem;line-height:1.2;color:#111}
+.oh-howrow p {margin-top:4px;line-height:1.4;font-size:.95rem;font-weight:400;color:#111}
+
+/* Why and Where: a narrow, readable column */
+.oh-panelbox {max-width:640px;margin:0 auto;text-align:left;background:var(--navy);color:#fff;border-radius:1rem;padding:1.5rem 1.7rem;line-height:1.6}
+.oh-panelbox p {font-size:1.06rem}
+.oh-panel-lead {font-weight:700;margin-bottom:1rem}
+.oh-panel-note {margin-top:1rem;font-weight:700}
+.oh-why {list-style:none;display:grid;gap:.9rem}
+.oh-why li {display:grid;grid-template-columns:2rem 1fr;gap:.8rem;align-items:start}
+.oh-why li>span {display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:99px;background:#fff;color:var(--navy);font-weight:800}
+.oh-why h3 {font-size:1.06rem;font-weight:700;color:#fff}
+.oh-why p {margin-top:.15rem;color:#dbe9fb}
+.oh-panel-link {display:inline-block;margin-top:1.2rem;color:var(--ink);background:var(--sun);border-radius:99px;padding:.6rem 1.2rem;font-weight:700}
+
+@media(max-width:700px){
+  .oh-tabs button{padding:0 .8rem;font-size:1.15rem;min-height:44px}.oh-tabs button[aria-selected="true"]::after{left:.8rem;right:.8rem}
+  .oh-howrow{grid-template-columns:1fr;gap:10px}
+  .oh-howrow li{flex-direction:row;align-items:stretch;padding:8px}
+  .oh-howrow li>div:last-child{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 14px;text-align:left}
+  .oh-howrow .oh-step-img{flex:none;width:88px;aspect-ratio:1;border-radius:.55rem}
+  .oh-howrow p{font-size:.92rem}
+  .oh-howrow li>div{min-width:0}
+  .oh-panelbox{padding:1.2rem 1.1rem}
+}
+
+
+/* Impact strip: navy band, three figures lined up with the Projects grid below */
+.oh-impact {margin-top:-1px;background:var(--band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax);padding:.5rem 0 2.2rem}
+.oh-impact dl {max-width:880px;margin:0 auto;padding-top:1.8rem;border-top:1px solid rgba(255,255,255,.35);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem;text-align:center}
+.oh-impact dl>div {display:flex;flex-direction:column}
+.oh-impact dd {order:-1;font-family:Deacon,sans-serif;font-weight:900;font-size:clamp(2.6rem,5.5vw,4.2rem);line-height:1;color:#fff}
+.oh-impact dt {margin-top:.6rem;font-size:1.05rem;font-weight:600;line-height:1.3;color:#fff}
+@media(max-width:700px){.oh-impact{padding:.25rem 0 1.6rem}.oh-impact dl{padding-top:1.3rem}.oh-impact dl{gap:.6rem}.oh-impact dd{font-size:clamp(1.8rem,9vw,2.6rem)}.oh-impact dt{font-size:.85rem}}
+
+@media(max-width:700px){.oh .oh-gallery h2,.oh .oh-teams-title{font-size:1.15rem}}
