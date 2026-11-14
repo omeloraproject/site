@@ -1,0 +1,15 @@
+/* Project card grid, shared by the homepage and the Projects page. */
+.oh-projects {list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;column-gap:1.2rem;row-gap:1.2rem}
+.oh-card {display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;min-width:0;background:#f9fafc;border:1px solid #eef0f3;border-radius:.6rem;overflow:hidden}
+.oh-photo {position:relative;display:block;aspect-ratio:16/9;background:#cfe6f8}
+.oh-photo img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.oh-card h3 {padding:.95rem 1.05rem 0;font-size:1.12rem;font-weight:700;line-height:1.25;color:#111}
+.oh-card h3 {text-wrap:balance}
+.oh-card h3 a {color:inherit}
+.oh-card a:hover {text-decoration:underline;text-underline-offset:.22em}
+.oh-card-summary {padding:.45rem 1.05rem 0;font-size:.95rem;line-height:1.5;color:#3a3a3a}
+.oh-card-teams {align-self:start;padding:.8rem 1.05rem 1.05rem;font-size:.92rem;line-height:1.4;color:#555}
+.oh-card-teams>span:first-child {font-weight:600;color:#10245a}
+.oh-card-teams a {color:#0a6fd1;font-weight:600}
+.oh-card a:focus-visible {outline:3px solid #10245a;outline-offset:2px;border-radius:.3rem}
+@media(max-width:760px){.oh-projects{grid-template-columns:1fr}.oh-card{grid-row:auto;grid-template-rows:auto}}
