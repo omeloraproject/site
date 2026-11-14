@@ -3,7 +3,7 @@
  * so both apps look like one product. Change them in both places together.
  */
 export const typography = {
-  pageTitle: "text-3xl font-semibold leading-tight tracking-tight sm:text-4xl",
+  pageTitle: "page-title", // styled in globals.css, same as the Holiday Service Challenge title
   sectionTitle: "text-xl font-semibold leading-snug tracking-tight",
   cardTitle: "text-base font-semibold leading-snug tracking-normal",
   body: "text-base font-normal leading-relaxed tracking-normal",
@@ -15,6 +15,7 @@ export const typography = {
   buttonSecondary: "border border-border bg-[#F8F8F8] text-foreground hover:bg-[#F0F0F0]",
   buttonPrimary: "bg-bridge-action text-white hover:bg-bridge-action-hover",
   buttonActionQuiet: "bg-bridge-action-soft text-bridge-action-hover hover:bg-bridge-action/20",
+  status: "text-xs font-medium leading-none tracking-wide",
 } as const;
 
 export const textColor = {
