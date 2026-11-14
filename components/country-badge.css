@@ -1,0 +1,33 @@
+.cbadge {
+  position: relative;
+  width: 100%;
+  max-width: 260px;
+  margin: 0 auto;
+  padding-bottom: 1.75rem;
+}
+.cbadge-photo {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #f7f7f5;
+}
+.cbadge-label {
+  position: absolute;
+  left: 50%;
+  bottom: 0.25rem;
+  min-width: 78%;
+  padding: 0.45rem 1.25rem 0.35rem;
+  font-family: "Deacon", "Arial Black", sans-serif;
+  font-size: clamp(1.1rem, 2.4vw, 1.9rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #ffffff;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .cbadge { padding-bottom: 1.25rem; }
+  .cbadge-label { font-size: 0.85rem; padding: 0.35rem 0.6rem 0.25rem; min-width: 70%; }
+}
