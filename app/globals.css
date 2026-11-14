@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap');
 @import "tailwindcss";
 
 @font-face {
@@ -7,13 +6,11 @@
   font-display: swap;
 }
 
-
 .ft-deacon {
   font-family: "Deacon", serif;
   font-optical-sizing: auto;
   font-weight: 700;
   font-style: normal;
-  font-display: swap;
 }
 
 @font-face {
@@ -27,7 +24,6 @@
   font-optical-sizing: auto;
   font-weight: 500;
   font-style: normal;
-  font-display: swap;
 }
 
 *, *::before, *::after {
@@ -37,20 +33,22 @@
 }
 
 :root {
-  --orange:   #f48925; /* #F4581A;*/
-  --orange-dk: #D94210;
-  --white:     #FFFFFF;
+  --orange:   #f48926; /*rgb(255, 165, 0);*/ /* #ffa503;*/
+  /* Deep brand (buttons + key surfaces); was --orange-dk */
+  --red:       #f82c4e;
+  --cream:    #fff8ed;
+  --sky:       #09b5ff;
+  --cyan:      #02baff; /* was --sky-dk */
+  --lime:      #beea88;
+  --pink:      #ff4da1;
+  --white:     #ffffff;
   --offwhite:  #FFF4EE;
-  --ink:       #1A0A00;
-  --rule:      rgba(255, 255, 255, 0.22);
-  --font-head: {
-    font-family: "Deacon", serif;
-    font-optical-sizing: auto;
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-  };
-  --font-body: 'DM Sans', sans-serif;
+  --ink:       #242424;
+  --rule-dark: rgba(0, 0, 0, 0.12);
+  --rule-light: rgba(255, 255, 255, 0.22);
+  --font-body: var(--font-dm-sans), 'DM Sans', sans-serif;
+  /* Body text font. font-trial.css can point this somewhere else. */
+  --font-text: var(--font-body);
   --max:       900px;
   --pad:       clamp(1.25rem, 5vw, 3rem);
 }
@@ -58,9 +56,9 @@
 html { scroll-behavior: smooth; }
 
 body {
-  background: var(--orange);
-  color: var(--white);
-  font-family: var(--font-body);
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-text);
   font-size: 1rem;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
@@ -73,374 +71,59 @@ body {
   padding-right: var(--pad);
 }
 
-.sectionLabel {
-  font-size: clamp(2rem, 5vw, 3rem);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  margin-bottom: 1.75rem;
-  color: var(--white);
-}
-
 section {
-  border-bottom: 1.5px solid var(--rule);
-}
-
-/* ── Donate float ── */
-.donateFloat {
-  position: fixed;
-  top: .5rem;
-  right: var(--pad);
-  z-index: 999;
-  background: var(--white);
-  color: var(--orange-dk);
-  font-family: "Deacon", sans-serif;
-  text-transform: uppercase;
-  font-size: 1.3rem;
-  padding: 0.5rem 1.5rem 0.45rem;
-  text-decoration: none;
-  border: 2px solid var(--white);
-  border-radius: 52px;
-  transition: background 0.2s, color 0.2s, transform 0.15s;
-}
-.donateFloat:hover {
-  background: var(--orange-dk);
-  color: var(--white);
-  transform: translateY(-1px);
-}
-
-/* ── Header ── */
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: var(--orange);
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.28);
-  padding: 0.85rem var(--pad);
-}
-.logo {
-  font-family: "Deacon", sans-serif;
-  font-size: 1.8rem;
-  text-transform: uppercase;
-  color: var(--white);
-  text-decoration: none;
-  font-weight: 700;
-}
-
-/* ── Hero ── */
-.heroSection { padding: 5rem 0 4rem; }
-.heroH1 {
-  font-family: var(--font-head);
-  font-size: clamp(3.5rem, 10vw, 7rem);
-  line-height: 0.95;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--white);
-  animation: fadeUp 0.55s ease both;
-}
-.heroHash { color: var(--offwhite); opacity: 0.82; }
-.heroSub {
-  margin-top: 1.4rem;
-  font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.82);
-  max-width: 540px;
-  font-weight: 300;
-  animation: fadeUp 0.55s 0.1s ease both;
-}
-
-/* ── About ── */
-.aboutSection {
-  background: var(--offwhite);
-  color: var(--ink);
-  padding: 3rem 0;
   border-bottom: none;
 }
-.aboutBody {
-  font-size: 1.05rem;
-  line-height: 1.8;
-  max-width: 640px;
-  color: #3a1800;
-  font-weight: 300;
-}
 
-/* ── Impact ── */
-.impactSection { padding: 3.5rem 0; }
-
-.statsGrid {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  gap: 1px;
-  margin-bottom: 2rem;
-}
-.statCell { background: var(--orange); padding: 1.5rem 1.2rem; width: 25%; }
-
-.statNum {
-  font-family: var(--font-head);
-  font-size: clamp(2.5rem, 6vw, 3.5rem);
-  line-height: 1;
+/* ── Alert strip (optional) ── */
+.alertStrip {
+  background: var(--cyan);
   color: var(--white);
+  padding: 0.3rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: center;
 }
-.statLbl {
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.62);
-  margin-top: 0.3rem;
-}
-
-.highlights {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1.75rem;
-  justify-content: center;
-  align-items: center;
-}
-.highlightChip {
-  background: rgba(255, 255, 255, 0.13);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  font-size: 1.1rem;
-  padding: 0.35rem 0.85rem;
-  letter-spacing: 0.04em;
-}
-
-.placesRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-}
-.placeChip {
-  background: var(--white);
-  color: var(--orange-dk);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 0.3rem 0.85rem;
-  align-items: center;
-  justify-content: center;
-}
-
-.geoToggles { 
-  display: flex; 
-  flex-direction: row; 
-  gap: 0.65rem; 
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-}
-.geoBtn {
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  background: none;
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  color: var(--white);
-  padding: 0.4rem 1rem;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-  align-items: center;
-  justify-content: center;
-}
-.geoBtn:hover, .geoBtnOpen {
-  background: var(--white);
-  color: var(--orange-dk);
-  border-color: var(--white);
-  align-items: center;
-  justify-content: center;
-}
-.geoList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-  margin-top: 1rem;
-
-}
-.geoTag {
-  font-size: 0.75rem;
-  background: rgba(255, 255, 255, 0.11);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 0.2rem 0.65rem;
-  white-space: nowrap;
-}
-
-/* ── Gallery ── */
-.gallerySection { padding: 3.5rem 0; }
-.galleryGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-.galleryCell {
-  aspect-ratio: 4 / 3;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  overflow: hidden;
-  position: relative;
-}
-.galleryPlaceholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.38);
-}
-
-/* ── Get Involved ── */
-.getInvolvedSection { padding: 3.5rem 0; }
-.tiersGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 1.75rem;
-}
-.tierCard {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1.5px solid rgba(255, 255, 255, 0.24);
-  padding: 1.1rem 1rem 1rem;
-  text-decoration: none;
-  display: block;
-  transition: background 0.15s, transform 0.12s;
-}
-.tierCard:hover { background: var(--white); transform: translateY(-2px); }
-.tierCard:hover .tierAmount,
-.tierCard:hover .tierLabel { color: var(--orange-dk); }
-.tierAmount {
-  font-size: 1.7rem;
-  letter-spacing: 0.05em;
-  color: var(--white);
-  line-height: 1;
-  font-family: "Athletics", sans-serif;
-}
-.tierLabel {
-  font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.68);
-  margin-top: 0.3rem;
-  font-family: "Athletics", sans-serif;
-
-}
-
-/* ── Accordion ── */
-.programsSection { padding: 3.5rem 0; }
-.accordion { width: 100%; }
-.accItem { border-top: 1.5px solid rgba(255, 255, 255, 0.24); }
-.accItem:last-child { border-bottom: 1.5px solid rgba(255, 255, 255, 0.24); }
-.accTrigger {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 1.1rem 0;
-  text-align: left;
-  gap: 1rem;
-
-}
-.accTriggerLabel {
-  font-size: clamp(1.15rem, 2.5vw, 1.4rem);
-  text-transform: uppercase;
-  color: var(--white);
-  font-family: "Deacon", serif;
-}
-.accIcon {
-  font-size: 1.5rem;
-  font-weight: 200;
-  color: rgba(255, 255, 255, 0.5);
-  flex-shrink: 0;
-  transition: transform 0.25s, color 0.2s;
-  line-height: 1;
-  font-family: var(--font-body);
-  user-select: none;
-}
-.accIconOpen { transform: rotate(45deg); color: var(--white); }
-.accPanel {
-  padding: 0 0 1.5rem;
-  color: rgba(255, 255, 255, 0.82);
-  font-weight: 300;
-  font-size: 1.2rem;
-  font-family: "Athletics", sans-serif;
-}
-.accPanel p { margin-bottom: 0.75rem; }
-.accPanel strong { color: var(--white); font-weight: 500; }
-.ctaLink {
-  display: inline-block;
-  font-family: var(--font-head);
-  font-size: 1rem;
-  letter-spacing: 0.08em;
-  color: var(--white);
-  text-decoration: none;
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.45);
-  padding-bottom: 1px;
-  margin-top: 0.4rem;
-  transition: border-color 0.15s, opacity 0.15s;
-}
-.ctaLink:hover { border-color: var(--white); opacity: 0.72; }
-
-/* ── Social ── */
-.socialSection {
-  background: var(--orange-dk);
-  padding: 3.5rem 0;
-  border-bottom: none;
-}
-.socialRow { display: flex; flex-wrap: wrap; gap: 0.65rem; }
-.socialLink {
-  font-family: "Athletics", sans-serif;
-  font-size: 1.2rem;
-  color: var(--white);
-  text-decoration: none;
-  border: 1.5px solid rgba(255, 255, 255, 0.4);
-  padding: 0.5rem 1.2rem 0.45rem;
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  transition: background 0.15s, border-color 0.15s;
-}
-.socialLink:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--white); }
-.socialIcon { width: 15px; height: 15px; flex-shrink: 0; }
-
-/* ── Footer ── */
-.footer {
-  background: var(--orange-dk);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-}
-.footerInner {
+.alertInner {
   max-width: var(--max);
   margin: 0 auto;
-  padding: 1.75rem var(--pad);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  padding-left: var(--pad);
+  padding-right: var(--pad);
+  text-align: center;
 }
-.footerText { font-size: 0.78rem; color: rgba(255, 255, 255, 0.5); }
-.footerLink {
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.5);
+.alertText {
+  font-family: "Athletics", sans-serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+.alertLink {
+  color: inherit;
   text-decoration: none;
 }
-.footerLink:hover { color: var(--white); }
-
-/* ── Animation ── */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
+.alertLink:hover {
+  text-decoration: underline;
 }
 
-/* ── Responsive ── */
-@media (max-width: 600px) {
-  .statsGrid   { grid-template-columns: repeat(2, 1fr); }
-  .galleryGrid { grid-template-columns: repeat(2, 1fr); }
-  .tiersGrid   { grid-template-columns: repeat(2, 1fr); }
+/* ── Hero — orange bg, white text ── */
+.heroSection {
+  padding: 7rem 0 4rem;
+  background: var(--orange);
+  color: white;
+}
+.heroHash { color: var(--white); opacity: 0.6; }
+
+.socialBrandIcon {
+  flex-shrink: 0;
+  display: block;
+}
+
+/* Page titles on every page except the homepage. Same type as the Holiday Service Challenge title. */
+.page-title, .sp-hero-title {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  text-transform: none;
+  color: #111;
+  text-wrap: balance;
 }
