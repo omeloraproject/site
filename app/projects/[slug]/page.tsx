@@ -1,124 +1,161 @@
+import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
-import { LuArrowRight as ArrowRight, LuMapPin as MapPin } from "react-icons/lu";
 import { getPersonBySlug } from "@/lib/airtable";
 import { getProjectBySlug } from "@/lib/projects";
+import { getCreditableTeamProject, getTeamsForProject } from "@/lib/teams";
+import { formatUsd } from "@/lib/format";
+import { HOLIDAY_CHALLENGE_2026 } from "@/lib/campaigns/holiday-service-challenge-2026";
 import { ProjectDonate } from "@/components/projects/ProjectDonate";
-import { ReadMore } from "@/components/projects/ReadMore";
-import { typography } from "@/styles/typography";
+import { ProjectGallery } from "@/components/projects/ProjectGallery";
+import { TeamAvatar } from "@/components/teams/TeamAvatar";
+import "./project-page.css";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ v?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ v?: string; team?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = await getProjectBySlug(slug).catch(() => null);
   return project
-    ? { title: `${project.name} | Omelora`, description: project.summary ?? undefined, openGraph: project.imageUrl ? { images: [project.imageUrl] } : undefined }
+    ? {
+        title: `${project.name} | Omelora`,
+        description: project.cardSummary ?? project.summary ?? undefined,
+        alternates: { canonical: `/projects/${project.slug}` },
+        openGraph: project.imageUrl ? { images: [project.imageUrl] } : undefined,
+      }
     : { title: "Project not found | Omelora" };
 }
 
-const STEPS = [
-  { title: "Choose items", body: "Pick the items you want to give. Each one goes to the children this project serves." },
-  { title: "Omelora buys and delivers", body: "We purchase every item and work with the center to get it into the children's hands." },
-  { title: "See the impact", body: "We share photos and updates with supporters once the items arrive." },
-];
+/** Campaigns a project belongs to. Each campaign config lists its projects. */
+const CAMPAIGNS = [HOLIDAY_CHALLENGE_2026].map((c) => ({ name: c.name, path: c.path, projects: c.projects }));
+
+/** "Country: Uganda District: Budaka …" reads as "Budaka, Uganda". Other locations stay as written. */
+function readableLocation(location: string | null): string | null {
+  if (!location) return null;
+  const field = (key: string) => location.match(new RegExp(`${key}:\\s*(.+?)(?=\\s+[A-Z][\\w-]*:|$)`))?.[1]?.trim();
+  const country = field("Country");
+  if (!country) return location;
+  return [field("District"), country].filter(Boolean).join(", ");
+}
+
+/** Story paragraphs without repeats: a line that already appears inside another is dropped. */
+function storyParagraphs(parts: (string | null)[]): string[] {
+  const clean = parts.map((p) => p?.trim()).filter((p): p is string => Boolean(p));
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return clean.filter((p, i) => !clean.some((other, j) => j !== i && norm(other).includes(norm(p)) && (norm(other) !== norm(p) || j < i)));
+}
 
 export default async function ProjectPage({ params, searchParams }: Props) {
-  const [{ slug }, { v }] = await Promise.all([params, searchParams]);
+  const [{ slug }, { v, team }] = await Promise.all([params, searchParams]);
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
-  if (project.slug !== slug) permanentRedirect(`/projects/${project.slug}${v ? `?v=${encodeURIComponent(v)}` : ""}`);
+  if (project.slug !== slug) {
+    const query = new URLSearchParams({ ...(v ? { v } : {}), ...(team ? { team } : {}) }).toString();
+    permanentRedirect(`/projects/${project.slug}${query ? `?${query}` : ""}`);
+  }
 
-  // ?v=<volunteer fundraiser slug> credits that volunteer, like fundraise links.
-  const volunteer = v ? await getPersonBySlug(v).catch(() => null) : null;
-  const place = [project.centerName, project.centerLocation].filter(Boolean).join(" · ");
+  // ?v=<volunteer slug> credits a volunteer. ?team=<Team Projects id> credits a Team.
+  const [volunteer, teamCredit, teams] = await Promise.all([
+    v ? getPersonBySlug(v).catch(() => null) : null,
+    team ? getCreditableTeamProject(team, project.id) : null,
+    getTeamsForProject(project.id),
+  ]);
+  const completed = project.status === "Completed";
+  const place = [project.centerName, readableLocation(project.centerLocation)].filter(Boolean).join(" · ");
+  const campaign = CAMPAIGNS.find((c) => c.projects.some((p) => p.projectId === project.id));
+  const designation = campaign?.projects.find((p) => p.projectId === project.id)?.designation ?? null;
+  const supportingName = teamCredit ? teamCredit.teamName : volunteer ? `${volunteer.firstName || volunteer.displayName}'s drive` : null;
+  const story = storyParagraphs([project.cardSummary, project.summary, project.description]);
 
-  const intro = (
-    <div>
-      {volunteer && (
-        <p className={`${typography.bodySmall} mb-3 w-fit rounded-lg px-3 py-1.5 ${typography.buttonActionQuiet}`}>
-          Supporting {volunteer.firstName || volunteer.displayName}&apos;s drive
-        </p>
-      )}
-      <h1 className={`${typography.pageTitle} text-foreground`}>{project.name}</h1>
-      {place && (
-        <p className={`${typography.metadata} mt-2 flex items-center gap-1.5 text-muted-foreground`}>
-          <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-          {place}
-        </p>
-      )}
-      <div className="mt-5 aspect-[16/10] overflow-hidden rounded-2xl bg-muted">
-        {project.imageUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={project.imageUrl} alt="" className="h-full w-full object-cover" />
+  return (
+    <main className="pp">
+      <header className="pp-head">
+        <h1 className="page-title">{project.name}</h1>
+        {place && <p className="pp-place">{place}</p>}
+        {campaign && (
+          <p className="pp-campaign">
+            <Link href={campaign.path}>Part of the {campaign.name} →</Link>
+          </p>
         )}
-      </div>
-      {(project.summary || project.description) && (
-        <div className="mt-6 space-y-3">
-          {project.summary && <p className="text-lg leading-relaxed text-foreground">{project.summary}</p>}
-          {project.description && <ReadMore text={project.description} />}
-        </div>
-      )}
-    </div>
-  );
+      </header>
 
-  const outro = (
-    <>
-      <section aria-labelledby="how-heading">
-        <h2 id="how-heading" className={`${typography.sectionTitle} text-foreground`}>How your gift works</h2>
-        <ol className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {STEPS.map((step, index) => (
-            <li key={step.title} className="rounded-2xl border-2 border-border p-4">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-bridge-action text-sm font-semibold text-white">{index + 1}</span>
-              <p className={`${typography.cardTitle} mt-3 text-foreground`}>{step.title}</p>
-              <p className={`${typography.bodySmall} mt-1 text-[#4A4A4A]`}>{step.body}</p>
-            </li>
-          ))}
-        </ol>
+      <ProjectGallery photos={project.photos} title={project.name} />
+
+      {(story.length > 0 || project.centerDescription || project.impactReport) && (
+        <section className="pp-section pp-story" aria-label="About this project">
+          {story.map((p, i) => <p key={i}>{p}</p>)}
+          {project.centerDescription && <p className="pp-muted">{project.centerDescription}</p>}
+          {project.impactReport && (
+            <>
+              <h2 className="pp-h3">Impact report</h2>
+              <p>{project.impactReport}</p>
+            </>
+          )}
+        </section>
+      )}
+
+      <ProjectDonate
+        projectId={project.id}
+        projectSlug={project.slug}
+        items={project.items}
+        volunteerSlug={volunteer ? v ?? null : null}
+        teamProjectId={teamCredit?.id ?? null}
+        supportingName={supportingName}
+        designation={designation}
+        itemsFunded={project.itemsFunded}
+        itemsNeeded={project.itemsNeeded}
+        amountRaised={project.amountRaised}
+        goal={project.goal}
+        completed={completed}
+        supporterCount={project.supporterCount}
+        supporters={project.supporters}
+      />
+
+      {/* Project updates: shown once Airtable stores dated updates. Fulfillment stages are not turned into dated events. */}
+
+      <section className="pp-section" aria-labelledby="teams-heading">
+        <h2 id="teams-heading" className="pp-h2">Teams</h2>
+        {teams.length > 0 ? (
+          <ul className="pp-rows">
+            {teams.map((p) => (
+              <li key={p.id}>
+                <Link href={`/teams/${p.team.slug}`} className="pp-row">
+                  <TeamAvatar id={p.team.id} name={p.team.name} logoUrl={p.team.logoUrl} size="sm" />
+                  <span className="pp-row-main">
+                    <strong>{p.team.name}</strong>
+                    {(p.team.organizationName || p.team.location) && <span className="pp-muted">{p.team.organizationName || p.team.location}</span>}
+                  </span>
+                  {p.raised > 0 && <span className="pp-row-side">{formatUsd(p.raised)} raised</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="pp-muted">{completed ? "No teams supported this project." : "No teams yet."}</p>
+        )}
+        {!completed && <p className="pp-link"><Link href={`/teams/new?project=${project.id}`}>Start a team for this project →</Link></p>}
       </section>
 
       {project.activities.length > 0 && (
-        <section aria-labelledby="volunteer-heading">
-          <h2 id="volunteer-heading" className={`${typography.sectionTitle} text-foreground`}>Volunteer for this project</h2>
-          <ul className="mt-4 divide-y divide-border rounded-2xl border-2 border-border">
+        <section className="pp-section" aria-labelledby="volunteer-heading">
+          <h2 id="volunteer-heading" className="pp-h2">Volunteer</h2>
+          <ul className="pp-rows">
             {project.activities.map((activity) => (
               <li key={activity.id}>
-                <a href={activity.url} className="flex items-center gap-3 p-4 transition-colors hover:bg-muted/60">
-                  <div className="min-w-0 flex-1">
-                    <p className={`${typography.cardTitle} text-foreground`}>{activity.title}</p>
-                    <p className={`${typography.metadata} mt-0.5 text-muted-foreground`}>
-                      {[activity.track, activity.where].filter(Boolean).join(" · ") || "Volunteer activity"}
-                    </p>
-                  </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <a href={activity.url} className="pp-row">
+                  <span className="pp-row-main">
+                    <strong>{activity.title}</strong>
+                    <span className="pp-muted">{[activity.track, activity.where].filter(Boolean).join(" · ") || "Volunteer activity"}</span>
+                  </span>
+                  <span className="pp-row-side" aria-hidden>→</span>
                 </a>
               </li>
             ))}
           </ul>
         </section>
       )}
-    </>
-  );
-
-  return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
-        <ProjectDonate
-          projectId={project.id}
-          projectSlug={project.slug}
-          items={project.items}
-          volunteerSlug={volunteer ? v ?? null : null}
-          itemsFunded={project.itemsFunded}
-          itemsNeeded={project.itemsNeeded}
-          amountRaised={project.amountRaised}
-          supporterCount={project.supporterCount}
-          supporters={project.supporters}
-          intro={intro}
-          outro={outro}
-        />
-      </main>
-    </div>
+    </main>
   );
 }
