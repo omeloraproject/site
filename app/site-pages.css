@@ -1,0 +1,43 @@
+/*
+ * Shared look for the About, Programs, Team, Impact and Donate pages.
+ * Plain CSS, because the unlayered reset in globals.css wipes Tailwind spacing.
+ */
+.sp-hero { background: #fff; padding: 4rem 0 1rem; text-align: center; }
+
+.sp-wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--pad); }
+.sp-section { padding: 4.5rem 0; }
+.sp-section + .sp-section { border-top: 1.5px solid rgba(0, 0, 0, 0.08); }
+.sp-section.is-tinted { background: var(--cream); border-top: 0; }
+.sp-section.is-tinted + .sp-section { border-top: 0; }
+
+.sp-title {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: #4a4a4a;
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+.sp-prose { max-width: 720px; margin: 0 auto; }
+.sp-prose p { font-size: 1.15rem; line-height: 1.8; color: var(--ink); }
+.sp-prose p + p { margin-top: 1.25rem; }
+.sp-prose h3 { font-size: 1.35rem; font-weight: 600; color: #0a0a0a; margin: 2.25rem 0 0.75rem; }
+.sp-prose ul, .sp-prose ol { margin: 0.75rem 0 0 1.25rem; font-size: 1.1rem; line-height: 1.75; color: var(--ink); }
+.sp-prose li + li { margin-top: 0.35rem; }
+
+/* Cards in a grid */
+.sp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
+.sp-card { background: var(--white); border: 1.5px solid rgba(0, 0, 0, 0.08); border-radius: 1.5rem; padding: 1.75rem; }
+.sp-card h3 { font-size: 1.3rem; font-weight: 600; color: #0a0a0a; }
+.sp-card p { font-size: 1.02rem; line-height: 1.65; color: #4a4a4a; margin-top: 0.6rem; }
+.sp-card ul { margin: 0.6rem 0 0 1.1rem; font-size: 1rem; line-height: 1.65; color: #4a4a4a; }
+.sp-card a.sp-link { display: inline-block; margin-top: 1rem; font-weight: 600; color: var(--red); text-decoration: none; }
+.sp-card a.sp-link:hover { text-decoration: underline; }
+
+/* Buttons */
+.sp-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-top: 2.5rem; }
+.sp-btn { display: inline-block; padding: 0.85rem 1.6rem; border-radius: 999px; font-weight: 600; text-decoration: none; background: var(--red); color: var(--white); border: 2px solid var(--red); }
+.sp-btn:hover { background: var(--white); color: var(--red); }
+.sp-btn.is-outline { background: transparent; color: var(--ink); border-color: var(--ink); }
+.sp-btn.is-outline:hover { background: var(--ink); color: var(--white); }
+
