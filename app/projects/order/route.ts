@@ -2,14 +2,17 @@ import { NextResponse } from "next/server";
 import { createDonation, extractRecordIdFromSlug, getPersonById, getRecord } from "@/lib/airtable";
 import { formatItemLines, priceCart } from "@/lib/projectCart";
 import { getProjectSupplies } from "@/lib/projects";
+import { getCreditableTeamProject } from "@/lib/teams";
 
 export const dynamic = "force-dynamic";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * POST /projects/order  { projectId, items: [{ supplyId, quantity }], email, name?, volunteer? }
- * Saves a Pending Donation with the cart. It counts only after Givebutter's
+ * POST /projects/order  { projectId, items: [{ supplyId, quantity }], email, name?, volunteer?, team? }
+ * Saves a Pending Donation with the cart. `team` is a Team Projects record id;
+ * when it belongs to an Approved Team supporting this Project, the Donation
+ * links to it so the Team gets credit once the gift is verified. It counts only after Givebutter's
  * webhook confirms a payment for the same amount and email.
  * Lives under /projects so omelora.org can forward it with the pages.
  */
@@ -24,6 +27,7 @@ export async function POST(request: Request) {
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const name = typeof body.name === "string" ? body.name.trim().slice(0, 100) : "";
   const volunteerSlug = typeof body.volunteer === "string" ? body.volunteer.trim().slice(0, 200) : "";
+  const teamProjectId = typeof body.team === "string" ? body.team.trim().slice(0, 40) : "";
 
   if (!/^rec[a-zA-Z0-9]+$/.test(projectId)) return NextResponse.json({ error: "Unknown project" }, { status: 400 });
   if (!EMAIL_RE.test(email) || email.length > 200) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
@@ -39,6 +43,8 @@ export async function POST(request: Request) {
 
     const volunteerId = volunteerSlug ? extractRecordIdFromSlug(volunteerSlug) : null;
     const volunteer = volunteerId ? await getPersonById(volunteerId) : null;
+    // A stale or unapproved team link still lets the gift go through, just without Team credit.
+    const team = teamProjectId ? await getCreditableTeamProject(teamProjectId, projectId) : null;
 
     const order = await createDonation({
       personId: volunteer?.id ?? null,
@@ -50,6 +56,7 @@ export async function POST(request: Request) {
       source: "Project Page",
       items: formatItemLines(cart.lines),
       projectId,
+      teamProjectId: team?.id,
     });
     return NextResponse.json({ orderId: order.id, amount: cart.total, lines: cart.lines }, { status: 201 });
   } catch (error) {
