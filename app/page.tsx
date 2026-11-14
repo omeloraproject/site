@@ -1,174 +1,147 @@
 import Image from "next/image";
-import { SITE } from "@/lib/data";
-import Accordion from "@/components/accordion";
-import GeoToggle from "@/components/geotoggle";
-import { socialIcons } from "@/components/social-icons";
+import Link from "next/link";
+import { Suspense } from "react";
+import { unstable_cache } from "next/cache";
+import { getPublicProjects } from "@/lib/projects";
+import { getPublicParticipations } from "@/lib/teams";
+import { CountryBadge } from "@/components/country-badge";
+import { HowItWorks } from "@/components/how-it-works";
+import { ProjectCard } from "@/components/project-card";
+import "./project-home.css";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const projectsData = unstable_cache(getPublicProjects, ["home-public-projects-v2"], { revalidate: 300 });
+const teamsData = unstable_cache(getPublicParticipations, ["home-public-participations-v3"], { revalidate: 300 });
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+/** Impact strip figures, shown under How it works. */
+const IMPACT = [
+  { value: "3,221", label: "Volunteers since 2024" },
+  { value: "65", label: "Countries" },
+  { value: "473", label: "Learners reached" },
+];
+
+/** Hero circles. Colors come from the Climate Cardinals report palette. */
+const PLACES = [
+  { country: "Nigeria", image: "/imgs/nigeria.jpg", color: "#3953f6", tilt: -4 },
+  { country: "New York", image: "/imgs/fundraiser.png", color: "#f1a93b", tilt: 3 },
+  { country: "Uganda", image: "/imgs/uganda.jpg", color: "#ec5b9f", tilt: 4 },
+  { country: "Houston", image: "/imgs/how-equip.jpg", color: "#1fa25a", tilt: -3 },
+];
+
+/** Partner logos, loaded from each partner's own site and shown in black. Entries without src show the name as text. */
+const LOGOS: { name: string; src?: string }[] = [
+  { name: "UNICEF USA", src: "https://www.unicefusa.org/themes/_custom/sd/logo-print.svg" },
+  { name: "Labdoo.org" },
+  { name: "International Book Project", src: "https://intlbookproject.org/wp-content/uploads/2013/12/logo1-e1558107709531.png" },
+  { name: "Fort Bend County Libraries", src: "https://www.fortbendlibraries.gov/themes/custom/website_theme/logo.svg" },
+  { name: "Hack Foundation" },
+  { name: "Kiwanis International", src: "/imgs/kiwanis.png" },
+];
+
+
+async function ProjectHub() {
+  const [projects, entries] = await Promise.all([
+    projectsData().catch(() => null),
+    teamsData().catch(() => null),
+  ]);
+  const byProject = new Map(projects?.map(p => [p.id, p]));
+  const clubs = new Map<string, { name: string; slug: string; raised: number; projects: Set<string> }>();
+  for (const entry of entries ?? []) {
+    if (!byProject.has(entry.projectId)) continue;
+    const club = clubs.get(entry.team.id) ?? { name: entry.team.name, slug: entry.team.slug, raised: 0, projects: new Set<string>() };
+    club.raised += entry.raised;
+    club.projects.add(entry.projectId);
+    clubs.set(entry.team.id, club);
+  }
+  const active = projects?.filter(p => p.status === "Active") ?? null;
+  // Featured row: up to three Active projects, one per learning center, so each spot has its own story and photo.
+  const seenCenters = new Set<string>();
+  const featured = (active ?? []).filter(p => {
+    const center = p.centerName ?? p.id;
+    if (seenCenters.has(center)) return false;
+    seenCenters.add(center);
+    return true;
+  }).slice(0, 3);
+  // Leaderboard: every Approved Team. Raised is the larger of verified gifts and the
+  // total reported on the Team record, so reported money stops counting once the same
+  // proceeds show up in the donation feed.
+  const board = new Map<string, { name: string; slug: string; logoUrl: string | null; verified: number; reported: number; projects: Set<string> }>();
+  for (const entry of entries ?? []) {
+    const team = board.get(entry.team.id) ?? { name: entry.team.name, slug: entry.team.slug, logoUrl: entry.team.logoUrl, verified: 0, reported: entry.team.reportedRaised, projects: new Set<string>() };
+    team.verified += entry.raised;
+    if (byProject.has(entry.projectId)) team.projects.add(entry.projectId);
+    board.set(entry.team.id, team);
+  }
+  const ranked = [...board.values()].map(t => ({ ...t, raised: Math.max(t.verified, t.reported) })).sort((a, b) => b.raised - a.raised || a.name.localeCompare(b.name));
+  return <>
+    <section className="oh-block oh-gallery" id="projects">
+      <header className="oh-heading"><h2>Projects</h2><Link href="/projects">View all projects →</Link></header>
+      {featured.length ? <ul className="oh-projects">{featured.map(p => <ProjectCard key={p.id} project={p} teams={[...clubs.values()].filter(c => c.projects.has(p.id))} />)}</ul> : <p>{active ? "New projects open soon." : "We can't load projects right now. Please try again soon."}</p>}
+    </section>
+    <section className="oh-teams" id="clubs" aria-labelledby="teams-heading">
+      <h2 className="oh-teams-title" id="teams-heading">Teams</h2>
+      <div className="oh-teams-grid">
+        <div className="oh-board">
+          {ranked.length ? <ol>{ranked.map(t => <li key={t.slug}>
+            <Link href={`/teams/${t.slug}`} className="oh-team-logo" tabIndex={-1} aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {t.logoUrl ? <img src={t.logoUrl} alt="" /> : <span>{t.name.split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase()}</span>}
+            </Link>
+            <div className="oh-team">
+              <Link href={`/teams/${t.slug}`}>{t.name}</Link>
+              {t.projects.size > 0 && <small>{[...t.projects].map(id => <Link key={id} href={`/projects/${byProject.get(id)!.slug}`}>{byProject.get(id)!.name}</Link>)}</small>}
+            </div>
+            <strong>{money.format(t.raised)} <span>raised</span></strong>
+          </li>)}</ol> : <p className="oh-empty">{!entries || !projects ? "We can't load the leaderboard right now." : "Approved teams will show up here."}</p>}
+        </div>
+        <figure className="oh-teams-photos">
+          <div>
+            <div className="oh-teams-photo"><Image src="/imgs/unicef-fundraiser-1.png" alt="Three Columbia UNICEF members at their fall fundraiser table" fill sizes="(max-width: 760px) 50vw, 220px" style={{ objectPosition: "50% 60%" }} /></div>
+            <div className="oh-teams-photo"><Image src="/imgs/unicef-fundraiser-2.png" alt="Four Columbia UNICEF members at their Valentine&apos;s Day fundraiser table" fill sizes="(max-width: 760px) 50vw, 220px" style={{ objectPosition: "50% 55%" }} /></div>
+          </div>
+          <figcaption>Columbia UNICEF fundraisers</figcaption>
+        </figure>
+      </div>
+      <div className="oh-join">
+        <p>Choose a project and rally your club to help fund it.</p>
+        <Link href="/teams/new">Become a team →</Link>
+      </div>
+    </section>
+  </>;
+}
 
 export default function Home() {
-  return (
-    <>
-      {/* Floating donate button */}
-      <a
-        className="donateFloat"
-        href={SITE.hero.donateLink}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {SITE.hero.donateLabel}
-      </a>
+  return <main className="oh">
+    <section className="oh-hero">
+      <div className="oh-places oh-places-left">{PLACES.slice(0, 2).map(p => <div key={p.country} className="oh-place">
+        <CountryBadge country={p.country} image={p.image} color={p.color} tilt={p.tilt} />
+      </div>)}</div>
+      <div className="oh-copy">
+        <h1>We break barriers <em>in education</em></h1>
+        <p>We find what keeps students at a learning center from learning. Then we build a fix, rally advocacy clubs to fund it, and bring it to the center.</p>
+        <div className="oh-actions"><a className="is-projects" href="#projects">Projects</a><a className="is-teams" href="#clubs">Teams</a><Link className="is-holiday" href="/holiday-service-challenge-2026">Holiday Service Challenge 2026</Link></div>
+      </div>
+      <div className="oh-places oh-places-right">{PLACES.slice(2).map(p => <div key={p.country} className="oh-place">
+        <CountryBadge country={p.country} image={p.image} color={p.color} tilt={p.tilt} />
+      </div>)}</div>
+      <ul className="oh-logos" aria-label="Partners">{LOGOS.map(l => <li key={l.name}>
+        {l.src ? <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={l.src} alt={l.name} loading="lazy" decoding="async" />
+        </> : <span>{l.name}</span>}
+      </li>)}</ul>
+    </section>
 
-      {/* Header */}
-      <header className="header">
-        <a href="#" className="logo">OMELORA</a>
-      </header>
+    <HowItWorks />
 
-      {/* Hero */}
-      <section className="heroSection">
-        <div className="inner">
-          <h1 className='text-5xl md:text-7xl font-bold text-center text-orange uppercase ft-deacon'>
-            Omelora means{" "}
-            <span className="heroHash">#</span>
-            Changemaker.
-          </h1>
-          <br/>
-          <p className="ft-athletics text-center text-2xl">{SITE.hero.subline}</p>
-        </div>
-      </section>
+    <section className="oh-impact" aria-label="Impact">
+      <dl>{IMPACT.map(m => <div key={m.label}><dt>{m.label}</dt><dd>{m.value}</dd></div>)}</dl>
+    </section>
 
-      {/* About */}
+    <Suspense fallback={<section className="oh-block oh-gallery" id="projects"><header className="oh-heading"><h2>Projects</h2></header><p role="status">Loading projects and club totals…</p></section>}><ProjectHub /></Suspense>
 
-      {/* Impact */}
-      <section className="impactSection">
-        <div className="inner">
-         {/*} <h2 className="ft-deacon text-5xl uppercase mb-6">Impact5</h2>*/}
-
-          <div className="flex flex-col md:flex-row gap-6 justify-center  items-center">
-            {SITE.impact.stats.map((s) => (
-              <div key={s.label} className=" ">
-                <div className="ft-deacon text-center text-5xl">{s.number}</div>
-                <div className="ft-deacon text-center text-2xl uppercase">{s.label}</div>
-              </div>
-            ))}
-          </div>
-
-          <br/>
-          <br/>
-
-          <div className="highlights">
-            {SITE.impact.highlights.map((h) => (
-              <span key={h} className="highlightChip">{h}</span>
-            ))}
-          </div>
-
-         {/*} <div className="placesRow">
-            {SITE.impact.placeImpact.map((p) => (
-              <span key={p.city} className="placeChip">
-                {p.city}, {p.country}
-              </span>
-            ))}
-          </div>*/}
-
-          {/*<div className="geoToggles">
-            <GeoToggle
-              label={`${SITE.impact.countries.length} Countries`}
-              items={SITE.impact.countries}
-            />
-            <GeoToggle
-              label={`${SITE.impact.states.length} States`}
-              items={SITE.impact.states}
-            />
-          </div>*/}
-        </div>
-      </section>
-
-      {/* Gallery */}
-      <section className="gallerySection">
-        <div className="inner">
-          <h2 className="ft-deacon text-5xl uppercase">{SITE.gallery.heading}</h2>
-          <br/>
-          <div className="galleryGrid">
-            {SITE.gallery.photos.map((ph, i) => (
-              <div key={i} className="galleryCell">
-                {ph.src ? (
-                  <Image
-                    src={ph.src}
-                    alt={ph.alt}
-                    fill
-                    style={{ objectFit: "cover" }}
-                  />
-                ) : (
-                  <div className="galleryPlaceholder">{ph.alt}</div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Get Involved */}
-      <section className="getInvolvedSection">
-        <div className="inner">
-          <div className="ft-deacon text-5xl uppercase">Get Involved</div>
-          <br/>
-          <div className="tiersGrid">
-            {SITE.donateTiers.map((t) => (
-              <a
-                key={t.amount}
-                className="tierCard"
-                href={SITE.hero.donateLink}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <div className="tierAmount">{t.amount}</div>
-                <div className="tierLabel">{t.label}</div>
-              </a>
-            ))}
-          </div>
-
-          <Accordion items={SITE.getInvolved} />
-        </div>
-      </section>
-
-      {/* Programs */}
-      <section className="programsSection">
-        <div className="inner">
-          <div className="ft-deacon text-5xl uppercase">Programs</div>
-          <br/>
-          <Accordion items={SITE.programs} />
-        </div>
-      </section>
-
-      {/* Stay in Touch */}
-      <section className="socialSection">
-        <div className="inner">
-          <div className="ft-deacon text-5xl uppercase">Stay in Touch</div>
-          <br/>
-          <div className="socialRow">
-            {SITE.social.map((s) => (
-              <a
-                key={s.platform}
-                className="socialLink"
-                href={s.href}
-                target={s.href.startsWith("mailto") ? "_self" : "_blank"}
-                rel="noopener noreferrer"
-              >
-                {socialIcons[s.icon]}
-                {s.platform}
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="footer">
-        <div className="footerInner">
-          <p className="footerText">© 2025 Omelora. All rights reserved.</p>
-          <a className="footerLink" href="mailto:contact@omelora.org">
-            contact@omelora.org
-          </a>
-        </div>
-      </footer>
-    </>
-  );
+  </main>;
 }
