@@ -1,0 +1,19 @@
+/* omelora.org only: navbar page links use the hero description's type (DM Sans, near-black).
+   The shared navbar files stay unchanged for the other Omelora sites. */
+.onav .onav-links .onav-link,
+.onav a.onav-mobile-link,
+.onav .onav-panel-item .onav-panel-title {
+  font-family: var(--font-dm-sans), "DM Sans", sans-serif;
+  font-weight: 400;
+  font-size: 1.1rem;
+  color: #111;
+}
+
+/* omelora.org only: a slightly shorter bar than the shared 72px / 64px. */
+.onav .onav-inner { height: 66px; }
+@media (max-width: 860px) {
+  .onav .onav-inner { height: 60px; }
+}
+
+/* omelora.org only: the Omelora wordmark in a dark gray, a little lighter than the page text. */
+.onav .onav-logo, .onav .onav-logo span { color: #333; }
