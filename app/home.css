@@ -1,0 +1,185 @@
+.home-section { padding: 5rem 0; background: var(--white); }
+.home-wide {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+
+/* Projects */
+.home-projects {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+@media (max-width: 1000px) { .home-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .home-projects { grid-template-columns: 1fr; } }
+.home-project {
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+}
+.home-project-img {
+  aspect-ratio: 4 / 3;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  background: #f7f7f5;
+}
+.home-project-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s; }
+.home-project:hover .home-project-img img { transform: scale(1.02); }
+.home-project-name { font-size: 1.15rem; font-weight: 600; line-height: 1.3; margin-top: 0.9rem; }
+.home-project-summary { font-size: 0.95rem; line-height: 1.5; color: #4a4a4a; margin-top: 0.3rem; }
+.home-progress { height: 6px; border-radius: 999px; background: #eeeeec; overflow: hidden; margin-top: 0.8rem; }
+.home-progress > div { height: 100%; border-radius: 999px; background: #02a95c; }
+
+/* Team: big round photos, heavy names, Read bio pill */
+.home-team {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 2.5rem 1.5rem;
+  text-align: center;
+}
+.home-member { display: flex; flex-direction: column; align-items: center; }
+.home-member-photo {
+  position: relative;
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Fill the circle and keep faces in view: most photos are portraits with the face in the top third. */
+.home-member-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+.home-member-photo span { font-family: "Deacon", serif; font-size: 4rem; color: var(--orange); }
+.home-member-name {
+  font-size: 1.45rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: #111;
+  margin-top: 1.25rem;
+}
+.home-member-title { font-size: 1.1rem; color: #4a4a4a; margin-top: 0.3rem; }
+.home-member-bio-btn {
+  margin-top: 1rem;
+  padding: 0.5rem 1.1rem 0.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--white);
+  font-size: 1rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-block;
+  text-decoration: none;
+}
+.home-member-bio-btn:hover { background: #d81f3f; }
+
+/* Bio popup */
+.home-bio-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.home-bio {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--white);
+  border-radius: 1.5rem;
+  padding: 2.5rem 2rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.home-bio .home-member-photo { max-width: 160px; }
+.home-team .home-member-photo { max-width: 170px; }
+.home-team .home-member-name { font-size: 1.1rem; margin-top: 1rem; }
+.home-team .home-member-title { font-size: .95rem; }
+.home-bio-text { margin-top: 1.25rem; font-size: 1.05rem; line-height: 1.6; color: var(--ink); white-space: pre-line; text-align: left; }
+.home-bio-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 1rem;
+  border: 0;
+  background: none;
+  font-size: 2rem;
+  line-height: 1;
+  color: #4a4a4a;
+  cursor: pointer;
+}
+
+/* Programs: big rounded photos, heavy centered headings, centered text */
+.home-programs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4rem;
+}
+.home-program {
+  display: block;
+  color: #0a0a0a;
+  text-decoration: none;
+  text-align: center;
+}
+.home-program-img {
+  position: relative;
+  width: 100%;
+  max-width: 220px;
+  margin: 0 auto;
+  aspect-ratio: 5 / 4;
+  border-radius: 1.25rem;
+  overflow: hidden;
+}
+.home-program-img img { transition: transform 0.3s; }
+.home-program:hover .home-program-img img { transform: scale(1.03); }
+/* Same type as the Leadership member names. */
+.home-program-title {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 1.1rem;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  color: #111;
+  margin-top: 1rem;
+}
+.home-program-body {
+  font-size: 1.2rem;
+  line-height: 1.35;
+  margin-top: 1.5rem;
+}
+.home-program-cta {
+  display: inline-block;
+  margin-top: 1.25rem;
+  font-weight: 600;
+  color: var(--red);
+}
+.home-program:hover .home-program-cta { text-decoration: underline; }
+
+@media (max-width: 768px) {
+  .home-section { padding: 3.5rem 0; }
+  
+  .home-programs { grid-template-columns: 1fr; gap: 3rem; }
+}
