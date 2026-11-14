@@ -9,10 +9,10 @@
 
 @theme {
   --color-background: #ffffff;
-  --color-foreground: #202124;
-  --color-muted: #f7f7f5;
-  --color-muted-foreground: #666a73;
-  --color-border: #e7e7e4;
+  --color-foreground: #1f1f1f;
+  --color-muted: #f7f7f7;
+  --color-muted-foreground: #666666;
+  --color-border: #e5e5e5;
   --color-destructive: #ef4444;
   --color-sunrise-50: #fff9f2;
   --color-bridge-action: #1aa1ff;
@@ -21,6 +21,9 @@
 }
 
 .projects-root {
-  font-family: Inter, "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  /* Inter, like Bridge. Loaded in app/layout.tsx. */
+  font-family: var(--font-inter), Inter, "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
   color: var(--color-foreground);
 }
+
