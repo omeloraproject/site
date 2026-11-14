@@ -1,0 +1,11 @@
+/* TRIAL: Sora for body and description text. Headings stay in DM Sans.
+   To switch back, remove the font-trial.css import and the Sora font in app/layout.tsx. */
+:root { --font-text: var(--font-sora), "Sora", sans-serif; }
+body { font-family: var(--font-text); }
+:where(h1, h2, h3, h4, h5, h6) { font-family: var(--font-body); }
+
+/* TRIAL: the whole navbar in Sora. */
+html .onav, html .onav *,
+html .onav .onav-links .onav-link,
+html .onav a.onav-mobile-link,
+html .onav .onav-panel-item .onav-panel-title { font-family: var(--font-sora), "Sora", sans-serif; }
