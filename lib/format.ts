@@ -1,14 +1,5 @@
-export const FUNDRAISE_GOAL_USD = 100;
-
 export const LOGO_URL =
   "https://images.fillout.com/orgid-737092/flowpublicid-uti4bix9xv/widgetid-default/uLyhUKhp6oTaSjVFoLd2M8/LOGO.png";
-
-export const SOCIAL_LINKS = {
-  instagram: "https://www.instagram.com/omeloraproject",
-  linkedin: "https://www.linkedin.com/company/omelora",
-  tiktok: "https://www.tiktok.com/@omeloraproject",
-  email: "mailto:contact@omelora.org",
-} as const;
 
 export function formatUsd(amount: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -50,20 +41,4 @@ export function donorInitials(name: string): string {
   if (parts.length === 0 || name === "Anonymous") return "?";
   if (parts.length === 1) return parts[0]!.slice(0, 1).toUpperCase();
   return `${parts[0]!.slice(0, 1)}${parts[parts.length - 1]!.slice(0, 1)}`.toUpperCase();
-}
-
-const AVATAR_COLORS = [
-  "bg-sunrise-500",
-  "bg-pink-500",
-  "bg-navy-700",
-  "bg-sunrise-600",
-  "bg-pink-600",
-] as const;
-
-export function avatarColorForName(name: string): string {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash + name.charCodeAt(i) * (i + 1)) % AVATAR_COLORS.length;
-  }
-  return AVATAR_COLORS[hash] ?? AVATAR_COLORS[0];
 }
