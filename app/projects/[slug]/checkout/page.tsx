@@ -21,25 +21,28 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
   const project = await getProjectBySlug(slug);
   if (!project || !order || !/^rec[a-zA-Z0-9]+$/.test(order)) notFound();
 
-  const donation = await getRecord<{ Items?: string; Value?: number; Status?: string; "Linked Project"?: string[] }>("Donations", order);
+  const donation = await getRecord<{ Items?: string; Value?: number; Status?: string; "Linked Project"?: string[]; "Linked Team Project"?: string[] }>("Donations", order);
   if (!donation || !(donation.fields["Linked Project"] ?? []).includes(project.id)) notFound();
 
   const names = new Map(project.items.map((item) => [item.id, item]));
   const lines = [...parseItemLines(donation.fields.Items)].map(([id, quantity]) => ({ id, quantity, item: names.get(id) }));
   const total = donation.fields.Value ?? 0;
   const done = donation.fields.Status === "Verified";
+  // Team credit is already saved on the order; the link only keeps the Team banner on the way back.
+  const teamProjectId = donation.fields["Linked Team Project"]?.[0];
+  const projectHref = `/projects/${project.slug}${teamProjectId ? `?team=${teamProjectId}` : ""}`;
 
   return (
-    <div className="flex min-h-screen flex-col bg-sunrise-50">
+    <div className="flex min-h-screen flex-col bg-background">
       <main className="mx-auto w-full max-w-xl flex-1 px-4 py-8">
-        <Link href={`/projects/${project.slug}`} className={`inline-flex h-10 items-center gap-1.5 rounded-lg border-2 border-border bg-background px-3.5 ${typography.button}`}>
+        <Link href={projectHref} className={`inline-flex h-10 items-center gap-1.5 rounded-md px-3.5 ${typography.button} ${typography.buttonSecondary}`}>
           <ArrowLeft className="h-4 w-4" aria-hidden />
           Back to the project
         </Link>
-        <section className="mt-4 rounded-2xl border-2 border-border bg-background p-5 sm:p-7">
-          <p className={`${typography.label} text-muted-foreground`}>Your gift to</p>
-          <h1 className="mt-1 text-2xl font-semibold leading-tight text-foreground">{project.name}</h1>
-          <ul className="mt-5 divide-y divide-border rounded-xl border-2 border-border">
+        <section className="mt-4 rounded-xl border-2 border-border bg-background p-4 sm:p-5">
+          <p className={`${typography.status} uppercase text-muted-foreground`}>Your gift to</p>
+          <h1 className="mt-2 text-2xl font-semibold leading-tight tracking-tight text-foreground">{project.name}</h1>
+          <ul className="mt-5 divide-y divide-border rounded-lg border border-border">
             {lines.map(({ id, quantity, item }) => (
               <li key={id} className="flex items-center justify-between gap-3 p-3">
                 <span className={`${typography.bodySmall} text-foreground`}>{quantity} × {item?.name ?? "Item"}</span>
