@@ -1,0 +1,11 @@
+/* 404 page, in the homepage style: centered type, yellow primary button, outlined secondary. */
+.nf { max-width: 640px; margin: 0 auto; padding: clamp(4rem, 12vh, 8rem) var(--pad) clamp(5rem, 14vh, 9rem); text-align: center; color: #111; }
+.nf-code { font-family: var(--font-body); font-weight: 800; font-size: 1rem; letter-spacing: .08em; color: #0a6fd1; }
+.nf .page-title { margin-top: .4rem; }
+.nf-lead { margin-top: .8rem; font-size: 1.05rem; color: #3a3a3a; }
+.nf-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; margin-top: 1.8rem; }
+.nf-btn { display: inline-flex; align-items: center; min-height: 46px; padding: .7rem 1.3rem; border-radius: 99px; font-weight: 700; background: #fff; color: #10245a; border: 1.5px solid #cfe6f8; }
+.nf-btn:hover { border-color: #10245a; }
+.nf-btn.is-primary { background: #ffc531; color: #262626; border-color: #ffc531; }
+.nf-btn.is-primary:hover { background: #ffb800; border-color: #ffb800; }
+.nf-btn:focus-visible { outline: 3px solid #10245a; outline-offset: 2px; }
