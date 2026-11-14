@@ -12,14 +12,14 @@ export function SiteSchema() {
       "@context": "https://schema.org",
       "@type": "NGO",
       name: "Omelora",
-      url: "https://omelora.org",
-      logo: "https://omelora.org/imgs/opengraph.png",
+      url: "https://www.omelora.org",
+      logo: "https://images.fillout.com/orgid-737092/flowpublicid-uti4bix9xv/widgetid-default/uLyhUKhp6oTaSjVFoLd2M8/LOGO.png",
       email: "contact@omelora.org",
       description:
-        "Omelora is a youth-led nonprofit connecting volunteers worldwide to bridge gaps in education, sending school kits, books and care kits to underfunded schools and orphanages.",
+        "Omelora is a youth-led nonprofit breaking barriers in education. We find what keeps students at learning centers from learning, build a fix, and rally student clubs to fund it.",
       sameAs,
     },
-    { "@context": "https://schema.org", "@type": "WebSite", name: "Omelora", url: "https://omelora.org" },
+    { "@context": "https://schema.org", "@type": "WebSite", name: "Omelora", url: "https://www.omelora.org" },
   ];
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
 }
