@@ -35,7 +35,7 @@ export const HOLIDAY_CHALLENGE_2026 = {
   airtableCampaign: "2026 Holiday Service Challenge",
   contactEmail: "kyra@omelora.org",
   /** Co-host club, named in the intro and linked to its Team page with its logo. */
-  partnerTeam: { id: "recisTIqxtMMd3Sxh", label: "Columbia University UNICEF" },
+  partnerTeam: { id: "recisTIqxtMMd3Sxh", label: "Columbia UNICEF" },
   budget: [
     { use: "50 refurbished laptops", min: 4259, max: 4259 },
     { use: "Starlink installation and first year of service", min: 444, max: 444 },
