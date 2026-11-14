@@ -1,0 +1,327 @@
+/* Shared Omelora navbar. Plain CSS with an onav- prefix, so it works in every site. */
+
+.onav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #ffffff;
+  border-bottom: 1px solid #ececea;
+  font-family: var(--font-inter), Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #202124;
+  -webkit-font-smoothing: antialiased;
+}
+
+.onav *,
+.onav *::before,
+.onav *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.onav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.onav-inner {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  max-width: 1200px;
+  height: 72px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.onav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.onav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  color: #4a4a4a;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+/* Page names in the bar and the phone menu. Beats `.onav a { color: inherit }`. */
+.onav a.onav-link,
+.onav a.onav-mobile-link {
+  color: #4a4a4a;
+}
+
+.onav-link:hover,
+.onav-link[aria-expanded="true"] {
+  background: #f3f3f1;
+}
+
+.onav-link.is-active {
+  font-weight: 600;
+}
+
+.onav-chevron {
+  transition: transform 0.15s ease;
+}
+
+.onav-link[aria-expanded="true"] .onav-chevron {
+  transform: rotate(180deg);
+}
+
+.onav-dropdown {
+  position: relative;
+}
+
+/* Padding-top bridges the gap so the panel stays open while the pointer moves down. */
+.onav-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 240px;
+  padding-top: 8px;
+}
+
+.onav-panel::before {
+  content: "";
+  position: absolute;
+  inset: 8px 0 0 0;
+  border: 1px solid #ececea;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 16px 40px rgba(32, 33, 36, 0.12);
+}
+
+.onav-panel-item {
+  position: relative;
+  display: block;
+  margin: 0 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.onav-panel-item:first-child {
+  margin-top: 16px;
+}
+
+.onav-panel-item:last-child {
+  margin-bottom: 8px;
+}
+
+.onav-panel-item:hover {
+  background: #f6f6f4;
+}
+
+.onav-panel-title {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.onav-panel-desc {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #666a73;
+}
+
+.onav-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: inherit;
+  text-decoration: none;
+}
+
+.onav-logo span {
+  color: #4a4a4a;
+}
+
+.onav-logo img {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.onav-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.onav-socials,
+.onav-mobile-socials {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.onav-socials {
+  margin-right: 4px;
+}
+
+.onav-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  color: #202124;
+  transition: background-color 0.15s ease;
+}
+
+.onav-social:hover {
+  background: #f3f3f1;
+}
+
+/* Light gray button, same as "Sign in to Bridge" on the Activities board. */
+.onav-signin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid #e7e7e4;
+  border-radius: 10px;
+  background: #f8f8f8;
+  font-size: 15px;
+  font-weight: 500;
+  color: #202124;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.onav-signin:hover {
+  background: #f0f0f0;
+}
+
+.onav-cta {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 22px;
+  border: 1.5px solid #202124;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.onav-cta:hover {
+  background: #202124;
+  color: #ffffff !important;
+}
+
+.onav-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #202124;
+  cursor: pointer;
+}
+
+.onav-menu-btn:hover {
+  background: #f3f3f1;
+}
+
+.onav-mobile {
+  display: none;
+}
+
+@media (max-width: 1040px) {
+  .onav-socials {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .onav-inner {
+    height: 64px;
+    padding: 0 12px;
+  }
+
+  .onav-links,
+  .onav-signin,
+  .onav-socials {
+    display: none;
+  }
+
+  .onav-mobile-socials {
+    padding: 8px 4px 0;
+  }
+
+  .onav-menu-btn {
+    display: inline-flex;
+  }
+
+  .onav-logo {
+    font-size: 20px;
+  }
+
+  .onav-cta {
+    height: 40px;
+    padding: 0 16px;
+    font-size: 15px;
+  }
+
+  .onav-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 12px 16px;
+    border-top: 1px solid #ececea;
+  }
+
+  .onav-mobile-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0;
+  }
+
+  .onav-mobile-heading {
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #666a73;
+  }
+
+  .onav-mobile-link {
+    color: #4a4a4a;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  .onav-mobile-link:hover {
+    background: #f6f6f4;
+  }
+}
