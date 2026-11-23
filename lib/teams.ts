@@ -413,10 +413,3 @@ export async function getCampaignTeams(campaign: string): Promise<{ name: string
     .map((r) => { const t = toTeam(r); return { name: t.name, slug: t.slug }; })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
-
-/** One Approved Team's public facts, or null. No organizer details. */
-export async function getPublicTeamById(id: string): Promise<TeamPublic | null> {
-  if (!/^rec[a-zA-Z0-9]+$/.test(id)) return null;
-  const record = await getRecord<TeamFields>("Teams", id).catch(() => null);
-  return record && record.fields.Status === "Approved" ? toTeam(record) : null;
-}
