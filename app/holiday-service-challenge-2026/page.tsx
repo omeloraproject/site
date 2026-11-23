@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { unstable_cache } from "next/cache";
 import { getPublicProjectsByIds } from "@/lib/projects";
-import { getCampaignTeams, getPublicTeamById } from "@/lib/teams";
+import { getCampaignTeams } from "@/lib/teams";
 import { HOLIDAY_CHALLENGE_2026 as C } from "@/lib/campaigns/holiday-service-challenge-2026";
 import { RegisterForm } from "./register-form";
 import { GuideNav, type GuideLink } from "./guide-nav";
@@ -34,13 +34,11 @@ const SECTIONS: GuideLink[] = [
   { id: "contact", label: "Contact" },
 ];
 
-const getPartner = unstable_cache(() => getPublicTeamById(C.partnerTeam.id).catch(() => null), ["holiday-2026-partner-v1"], { revalidate: 300 });
-
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const range = (min: number, max: number) => (min === max ? usd.format(min) : `${usd.format(min)}–${usd.format(max)}`);
 
 export default async function HolidayServiceChallenge() {
-  const [records, roster, partner] = await Promise.all([getProjects(), getRoster(), getPartner()]);
+  const [records, roster] = await Promise.all([getProjects(), getRoster()]);
   const byId = new Map(records.map((r) => [r.id, r]));
   const totalMin = C.budget.reduce((s, b) => s + b.min, 0);
   const totalMax = C.budget.reduce((s, b) => s + b.max, 0);
@@ -60,19 +58,7 @@ export default async function HolidayServiceChallenge() {
             <p className="hsg-dates">{C.datesLabel}</p>
             <GuideNav links={SECTIONS} variant="mobile" />
             <p className="hsg-lead">
-              Omelora and{" "}
-              {partner ? (
-                <Link className="hsg-team" href={`/teams/${partner.slug}`}>
-                  {partner.logoUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={partner.logoUrl} alt="" width={22} height={22} />
-                  )}
-                  {C.partnerTeam.label}
-                </Link>
-              ) : (
-                C.partnerTeam.label
-              )}{" "}
-              are challenging student clubs to raise {usd.format(C.goal)} for
+              Omelora is challenging student clubs to raise {usd.format(C.goal)} for
               three projects in Nigeria and Uganda.
             </p>
             <div className="hsg-progress">
