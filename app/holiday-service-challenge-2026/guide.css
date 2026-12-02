@@ -65,7 +65,7 @@
 .hsg-note { margin-top: .9rem; font-size: .95rem; line-height: 1.6; }
 
 /* Progress */
-.hsg-gallery { margin-top: 1.1rem; }
+.hsg-gallery { margin-top: 1.1rem; max-width: 520px; }
 .hsg-gallery-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
 .hsg-gallery-photo { position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: #cfe6f8; }
 .hsg-gallery-photo img { object-fit: cover; }
@@ -161,6 +161,7 @@
 .hsg .hsg-stepcard .hsc-field input { border-color: transparent; }
 .hsg .hsg-stepcard .hsc-error { color: #ffd6dd; }
 .hsg .hsg-stepcard .hsc-done p { color: #fff; }
+.hsg-stepcard .hsg-note { margin-top: 1.3rem; color: rgba(255, 255, 255, .93); }
 .hsg .hsg-stepcard a:focus-visible, .hsg .hsg-stepcard input:focus-visible, .hsg .hsg-stepcard button:focus-visible { outline-color: #ffc531; }
 @media (max-width: 560px) {
   .hsg-stepcard { padding: 1.2rem 1.1rem 1.3rem; }

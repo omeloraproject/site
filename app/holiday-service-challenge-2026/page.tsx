@@ -69,7 +69,7 @@ export default async function HolidayServiceChallenge() {
                 <div className="hsg-gallery-photo"><Image src="/imgs/unicef-fundraiser-1.png" alt="Three Columbia UNICEF members at their fall fundraiser table" fill sizes="(max-width: 700px) 50vw, 340px" style={{ objectPosition: "50% 60%" }} /></div>
                 <div className="hsg-gallery-photo"><Image src="/imgs/unicef-fundraiser-2.png" alt="Four Columbia UNICEF members at their Valentine’s Day fundraiser table" fill sizes="(max-width: 700px) 50vw, 340px" style={{ objectPosition: "50% 55%" }} /></div>
               </div>
-              <figcaption>Columbia UNICEF fundraisers</figcaption>
+              <figcaption>Columbia UNICEF members at their fall fundraiser (left) and Valentine’s Day fundraiser (right).</figcaption>
             </figure>
             <div className="hsg-progress">
               <p><strong>{usd.format(C.raised)}</strong> raised of {usd.format(C.goal)}</p>
@@ -93,15 +93,12 @@ export default async function HolidayServiceChallenge() {
             <ol className="hsg-steps">
               <li>
                 <h3>Register your club</h3>
-                <p>Key Clubs, Circle K clubs, and other student-led service groups can join.</p>
-                <RegisterForm givebutterUrl={C.givebutterUrl} meetingUrl={C.meetingUrl} />
-              </li>
-              <li>
-                <h3>Schedule a meeting with us</h3>
                 <p>
-                  <a href={C.meetingUrl} target="_blank" rel="noopener noreferrer">Book a short meeting</a> by {C.meetingDeadlineLabel},
+                  Key Clubs, Circle K clubs, and other student-led service groups can join. Fill in the form, then{" "}
+                  <a href={C.meetingUrl} target="_blank" rel="noopener noreferrer">book a short meeting with us</a> by {C.meetingDeadlineLabel},
                   with your club name as the meeting title.
                 </p>
+                <RegisterForm givebutterUrl={C.givebutterUrl} meetingUrl={C.meetingUrl} />
               </li>
               <li>
                 <h3>Create your fundraiser</h3>
