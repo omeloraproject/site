@@ -18,11 +18,11 @@ export const HOLIDAY_CHALLENGE_2026 = {
   name: "Holiday Service Challenge 2026",
   path: "/holiday-service-challenge-2026",
   startDate: "2026-11-15",
-  endDate: "2026-12-15",
-  datesLabel: "November 15 to December 15, 2026",
+  endDate: "2026-12-18",
+  datesLabel: "November 15 to December 18, 2026",
   /** Last day clubs can turn in money they raised offline. */
-  offlineDeadlineLabel: "December 15",
-  goal: 10_000,
+  offlineDeadlineLabel: "December 18",
+  goal: 8_000,
   /**
    * Money Omelora has attributed to this campaign, in dollars. Update by hand.
    * Count only funds credited to the 2026 challenge. Earlier team totals, such as Columbia UNICEF's
@@ -34,12 +34,18 @@ export const HOLIDAY_CHALLENGE_2026 = {
   /** Value saved in the Teams "Campaigns" field for every registered club. */
   airtableCampaign: "2026 Holiday Service Challenge",
   contactEmail: "kyra@omelora.org",
+  /** Person clubs contact with questions. Also the reply-to on the signup email. */
+  organizer: { name: "Kyra Ezikeuzor", handle: "@kyraezikeuzor", email: "koe2103@columbia.edu" },
+  /** Google Calendar booking page. Clubs book a meeting titled with their club name. */
+  meetingUrl: "https://calendar.app.google/jEZBQo5eVuLz8t8S6",
+  /** Date clubs should book their meeting by. */
+  meetingDeadlineLabel: "December 6",
+  partnerTeam: { id: "recisTIqxtMMd3Sxh", label: "Columbia UNICEF" },
   budget: [
     { use: "50 refurbished laptops", min: 4259, max: 4259 },
     { use: "Starlink installation and first year of service", min: 444, max: 444 },
     { use: "Divine Wounds Christmas gifts, food, and essentials", min: 2000, max: 2000 },
     { use: "Al Musa Charity Foundation holiday support", min: 500, max: 1000 },
-    { use: "Project contingency", min: 1000, max: 1000 },
   ] satisfies BudgetLine[],
   projects: [
     {

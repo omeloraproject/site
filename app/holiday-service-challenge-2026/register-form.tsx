@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 /** Two-field club signup for the Holiday Service Challenge. */
-export function RegisterForm({ givebutterUrl }: { givebutterUrl: string | null }) {
+export function RegisterForm({ givebutterUrl, meetingUrl }: { givebutterUrl: string | null; meetingUrl: string }) {
   const [state, setState] = useState<"idle" | "saving" | "done">("idle");
   const [error, setError] = useState("");
 
@@ -35,8 +35,11 @@ export function RegisterForm({ givebutterUrl }: { givebutterUrl: string | null }
   if (state === "done") {
     return (
       <div className="hsc-done" role="status">
-        <p>Your club is registered. Next, create your fundraiser on Givebutter.</p>
-        {givebutterUrl && <a className="hsc-btn is-primary" href={givebutterUrl} target="_blank" rel="noopener noreferrer">Create your fundraiser</a>}
+        <p>Your club is registered. Next, schedule a meeting with us, using your club name as the title, and create your fundraiser on Givebutter.</p>
+        <div className="hsc-done-actions">
+          <a className="hsc-btn is-primary" href={meetingUrl} target="_blank" rel="noopener noreferrer">Schedule a meeting</a>
+          {givebutterUrl && <a className="hsc-btn is-secondary" href={givebutterUrl} target="_blank" rel="noopener noreferrer">Create your fundraiser</a>}
+        </div>
       </div>
     );
   }
