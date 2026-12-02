@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { unstable_cache } from "next/cache";
 import { getPublicProjectsByIds } from "@/lib/projects";
-import { getCampaignTeams } from "@/lib/teams";
+import { buildTeamSlug, getCampaignTeams } from "@/lib/teams";
 import { HOLIDAY_CHALLENGE_2026 as C } from "@/lib/campaigns/holiday-service-challenge-2026";
 import { RegisterForm } from "./register-form";
 import { GuideNav, type GuideLink } from "./guide-nav";
@@ -11,7 +12,7 @@ import "./guide.css";
 export const metadata: Metadata = {
   alternates: { canonical: "/holiday-service-challenge-2026" },
   title: "Holiday Service Challenge 2026 | Omelora",
-  description: "Student clubs are raising $10,000 for three projects in Nigeria and Uganda, November 15 to December 15, 2026.",
+  description: "Student clubs are raising $8,000 for three projects in Nigeria and Uganda, November 15 to December 18, 2026.",
 };
 
 export const revalidate = 300;
@@ -58,9 +59,18 @@ export default async function HolidayServiceChallenge() {
             <p className="hsg-dates">{C.datesLabel}</p>
             <GuideNav links={SECTIONS} variant="mobile" />
             <p className="hsg-lead">
-              Omelora is challenging student clubs to raise {usd.format(C.goal)} for
+              Omelora and{" "}
+              <Link href={`/teams/${buildTeamSlug(C.partnerTeam.label, C.partnerTeam.id)}`}>{C.partnerTeam.label}</Link>{" "}
+              are challenging student clubs to raise {usd.format(C.goal)} for
               three projects in Nigeria and Uganda.
             </p>
+            <figure className="hsg-gallery">
+              <div className="hsg-gallery-photos">
+                <div className="hsg-gallery-photo"><Image src="/imgs/unicef-fundraiser-1.png" alt="Three Columbia UNICEF members at their fall fundraiser table" fill sizes="(max-width: 700px) 50vw, 340px" style={{ objectPosition: "50% 60%" }} /></div>
+                <div className="hsg-gallery-photo"><Image src="/imgs/unicef-fundraiser-2.png" alt="Four Columbia UNICEF members at their Valentine’s Day fundraiser table" fill sizes="(max-width: 700px) 50vw, 340px" style={{ objectPosition: "50% 55%" }} /></div>
+              </div>
+              <figcaption>Columbia UNICEF fundraisers</figcaption>
+            </figure>
             <div className="hsg-progress">
               <p><strong>{usd.format(C.raised)}</strong> raised of {usd.format(C.goal)}</p>
               <div
@@ -84,7 +94,14 @@ export default async function HolidayServiceChallenge() {
               <li>
                 <h3>Register your club</h3>
                 <p>Key Clubs, Circle K clubs, and other student-led service groups can join.</p>
-                <RegisterForm givebutterUrl={C.givebutterUrl} />
+                <RegisterForm givebutterUrl={C.givebutterUrl} meetingUrl={C.meetingUrl} />
+              </li>
+              <li>
+                <h3>Schedule a meeting with us</h3>
+                <p>
+                  <a href={C.meetingUrl} target="_blank" rel="noopener noreferrer">Book a short meeting</a> by {C.meetingDeadlineLabel},
+                  with your club name as the meeting title.
+                </p>
               </li>
               <li>
                 <h3>Create your fundraiser</h3>
@@ -102,6 +119,10 @@ export default async function HolidayServiceChallenge() {
                 <p>After the challenge, we’ll share what reached each learning center.</p>
               </li>
             </ol>
+            <p className="hsg-note">
+              Questions? Contact {C.organizer.name} at {C.organizer.handle} or{" "}
+              <a href={`mailto:${C.organizer.email}?subject=${encodeURIComponent(C.name)}`}>{C.organizer.email}</a>.
+            </p>
             </div>
           </section>
 

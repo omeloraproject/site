@@ -1,6 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { registerCampaignTeam } from "@/lib/teams";
 import { HOLIDAY_CHALLENGE_2026 as C } from "@/lib/campaigns/holiday-service-challenge-2026";
+import { holidaySignupEmail } from "@/lib/campaigns/holiday-signup-email";
+import { sendEmail } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +13,7 @@ const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().sli
  * POST /holiday-service-challenge-2026/register  { clubName, leaderEmail }
  * Registers a club for the challenge and links it to every campaign project from server config.
  * Repeat calls are safe. The response never echoes the email.
+ * After a successful save, the leader gets a thank-you email (sent after the response, so a mail failure never fails the signup).
  */
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -34,6 +37,13 @@ export async function POST(request: Request) {
       leaderEmail,
       projectIds: C.projects.flatMap((p) => (p.projectId ? [p.projectId] : [])),
       targetDate: C.endDate,
+    });
+    after(async () => {
+      try {
+        await sendEmail({ to: leaderEmail, replyTo: C.organizer.email, ...holidaySignupEmail(clubName) });
+      } catch (error) {
+        console.error("[holiday-2026/register] email", error instanceof Error ? error.message : error);
+      }
     });
     return NextResponse.json({ ok: true });
   } catch (error) {
