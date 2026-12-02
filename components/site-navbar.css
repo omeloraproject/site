@@ -17,3 +17,10 @@
 
 /* omelora.org only: the Omelora wordmark in a dark gray, a little lighter than the page text. */
 .onav .onav-logo, .onav .onav-logo span { color: #333; }
+
+/* omelora.org only: the Donate button uses the same light gray outline as the homepage Teams button. */
+.onav .onav-cta { border-color: #e5e5e3; }
+.onav .onav-cta:hover { border-color: #202124; }
+
+/* omelora.org only: show Instagram and LinkedIn before "Log in to Bridge", not TikTok. */
+.onav a[aria-label="TikTok"] { display: none; }

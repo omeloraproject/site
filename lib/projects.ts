@@ -38,7 +38,7 @@ type ActivityFields = {
   Status?: string;
 };
 
-const ACTIVITIES_URL = process.env.NEXT_PUBLIC_ACTIVITIES_URL ?? "https://activities.omelora.org";
+const ACTIVITIES_URL = process.env.NEXT_PUBLIC_ACTIVITIES_URL ?? "/activities";
 
 type SupplyFields = {
   "Supply Name"?: string;

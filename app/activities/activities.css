@@ -1,0 +1,128 @@
+/* /activities board and detail pages. Plain CSS, because the reset in globals.css wipes Tailwind spacing. */
+.act { --navy: #10245a; --blue: #0a6fd1; --sun: #ffc531; --sky-2: #cfe6f8; --line: #e4e7ec; --muted: #555; background: #fff; color: #262626; padding-bottom: 4rem; }
+.act :focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+.act-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Same content edges as the main header (.onav-inner): 1200px wide, 24px sides, 12px on phones */
+.act-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 860px) { .act-wrap { padding: 0 12px; } }
+
+/* Compact intro */
+.act-intro { padding-top: 1.5rem; }
+.act-intro h1 { font-family: var(--font-body); font-size: clamp(1.4rem, 2.2vw, 1.75rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: #111; }
+
+/* Toolbar: search, filters, then the count at the right end. Wraps on small screens. */
+.act-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .75rem; margin-top: 1rem; padding-bottom: .9rem; border-bottom: 1px solid var(--line); }
+.act-search { position: relative; flex: 1 1 260px; max-width: 380px; }
+.act-search svg { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); color: #666; pointer-events: none; }
+.act-search input { width: 100%; height: 40px; padding: 0 .9rem 0 2.3rem; border: 1.5px solid #c4c8cf; border-radius: 999px; font: inherit; font-size: .95rem; background: #fff; color: #111; }
+.act-search input::placeholder { color: #6b6b6b; }
+.act-search input:focus-visible { outline: 3px solid var(--navy); outline-offset: 1px; border-color: var(--navy); }
+.act-filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+.act-filter { display: inline-flex; align-items: center; gap: .3rem; min-height: 38px; padding: .35rem .9rem; border: 1.5px solid #e5e5e3; border-radius: 999px; background: #fff; color: var(--navy); font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer; }
+.act-filter:hover { border-color: var(--navy); }
+/* Selected: filled, bold, with a check mark, so it doesn't rely on color alone */
+.act-filter[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+.act-count { margin-left: auto; font-size: .9rem; color: var(--muted); white-space: nowrap; }
+@media (max-width: 640px) { .act-count { margin-left: 0; flex-basis: 100%; } }
+
+/* One open list with thin dividers */
+.act-list { list-style: none; }
+.act-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.act-row-main { min-width: 0; flex: 1 1 auto; }
+/* Row details, signup count and View link in Inter */
+.act-meta, .act-supports, .act-people, .act-action { font-family: var(--font-inter), Inter, sans-serif !important; }
+.act-row h3 { font-family: var(--font-body); font-size: 1.05rem; font-weight: 700; line-height: 1.3; color: #111; }
+.act-meta { margin-top: .15rem; font-size: .88rem; line-height: 1.45; color: var(--muted); }
+.act-meta span { white-space: nowrap; }
+.act-meta span + span::before { content: "·"; margin: 0 .4rem; color: #8a8f98; }
+.act-supports { margin-top: .15rem; font-size: .88rem; line-height: 1.45; color: var(--muted); }
+.act-supports a { color: var(--blue); font-weight: 500; text-decoration: none; }
+.act-supports a:hover { text-decoration: underline; }
+.act-row-side { display: flex; align-items: center; gap: 1rem; flex-shrink: 0; }
+.act-action { font-family: var(--font-body); display: inline-flex; align-items: center; gap: .3rem; min-height: 40px; padding: 0 .9rem; border: 1.5px solid #e5e5e3; border-radius: 999px; font-size: .9rem; font-weight: 700; color: var(--navy); text-decoration: none; white-space: nowrap; }
+.act-action:hover { border-color: var(--navy); }
+/* The whole row opens the activity: the View link stretches over it. "Supports" links sit above that layer. */
+.act-row { position: relative; cursor: pointer; }
+.act-action::after { content: ""; position: absolute; inset: 0; }
+.act-action:focus-visible { outline: none; }
+.act-row:has(.act-action:focus-visible) { outline: 3px solid var(--navy); outline-offset: 2px; border-radius: .4rem; }
+.act-row:hover h3 { text-decoration: underline; text-underline-offset: .18em; }
+.act-row:hover .act-action { border-color: var(--navy); }
+.act-supports a { position: relative; z-index: 1; }
+/* Phones: initials, count and View go under the details */
+@media (max-width: 720px) {
+  .act-row { flex-direction: column; align-items: stretch; }
+  .act-row-side { justify-content: space-between; }
+}
+
+/* Overlapping initials, then the count as text */
+.act-people { display: flex; align-items: center; gap: .45rem; font-size: .88rem; color: var(--muted); white-space: nowrap; }
+.act-avatars { display: flex; }
+.act-avatars span { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; color: #fff; font-size: .65rem; font-weight: 700; }
+.act-avatars span + span { margin-left: -8px; }
+.act-avatars .is-more { background: #e7e7e7; color: #444; font-size: .8rem; }
+
+.act-empty { margin-top: 1rem; border: 1px dashed #c4c8cf; border-radius: 1rem; padding: 2rem; text-align: center; font-size: 1rem; color: #333; }
+.act-empty button { margin-top: .9rem; min-height: 42px; padding: .5rem 1.1rem; border: 1.5px solid var(--navy); border-radius: 999px; background: #fff; color: var(--navy); font: inherit; font-weight: 700; cursor: pointer; }
+
+/* Below the grid */
+.act-holiday { margin-top: 2rem; padding: .85rem 1.1rem; border: 1px solid #a9d8f5; border-radius: 1rem; background: #eef8fe; font-size: .95rem; line-height: 1.5; color: #222; }
+.act-holiday span { font-weight: 700; color: var(--navy); }
+.act-holiday a { color: #075aa8; font-weight: 600; }
+.act-submit { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.act-submit h2 { font-size: 1.1rem; font-weight: 700; color: #111; }
+.act-submit p { margin: .3rem 0 .9rem; max-width: 40em; color: #444; line-height: 1.5; }
+.act-submit a { display: inline-flex; align-items: center; min-height: 44px; padding: .55rem 1.2rem; border-radius: 999px; border: 1.5px solid var(--navy); color: var(--navy); font-weight: 700; text-decoration: none; }
+.act-submit a:hover { background: var(--navy); color: #fff; }
+
+/* Detail page */
+.act-detail { padding-top: 1.75rem; }
+.act-back { display: inline-block; font-size: .95rem; font-weight: 600; color: var(--blue); text-decoration: none; }
+.act-back:hover { text-decoration: underline; }
+.act-detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 2.5rem; align-items: start; margin-top: 1.25rem; }
+@media (max-width: 860px) { .act-detail-grid { grid-template-columns: 1fr; gap: 1.5rem; } }
+.act-detail h1 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; color: #111; text-wrap: balance; }
+.act-detail .act-host { font-size: 1rem; }
+.act-body { margin-top: 1rem; max-width: 68ch; font-size: 1.05rem; line-height: 1.65; color: #333; white-space: pre-line; }
+.act-steps { margin-top: 1.75rem; border: 1.5px solid #e5e5e3; border-radius: 1.25rem; padding: 1.4rem 1.5rem; }
+.act-steps h2 { font-size: 1.15rem; font-weight: 700; color: #111; margin-bottom: .75rem; }
+/* Numbered circles; the ol keeps the order for screen readers */
+.act-steps ol { list-style: none; line-height: 1.6; color: #262626; }
+.act-steps li { display: flex; align-items: flex-start; gap: .85rem; }
+.act-steps li + li { margin-top: .8rem; }
+.act-steps li > div { min-width: 0; overflow-wrap: anywhere; }
+.act-step-n { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 26px; height: 26px; margin-top: .05rem; border-radius: 50%; background: #f2f2f0; font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #222; }
+.act-steps a { color: var(--blue); font-weight: 500; text-decoration: underline; text-underline-offset: .15em; }
+.act-sample { margin-top: .6rem; padding: .8rem 1rem; border-radius: .8rem; background: #f2f2f0; font-size: .95rem; }
+.act-sample p:first-child { font-weight: 600; color: #111; }
+.act-sample p + p { margin-top: .35rem; color: #333; white-space: pre-line; }
+.act-body a { color: var(--blue); font-weight: 500; }
+
+.act-side { border: 1.5px solid #e5e5e3; border-radius: 1.25rem; padding: 1.35rem; position: sticky; top: 86px; }
+@media (max-width: 860px) { .act-side { position: static; } }
+.act-side h2 { font-size: 1rem; font-weight: 700; color: #111; }
+.act-side .act-status { margin-top: .35rem; font-size: .98rem; color: #333; }
+.act-side hr { border: 0; border-top: 1.5px solid #ececec; margin: 1.1rem 0; }
+.act-side label { display: block; font-size: .95rem; font-weight: 600; color: #111; }
+.act-side input { width: 100%; height: 46px; margin-top: .45rem; padding: 0 .9rem; border: 1.5px solid #bbb; border-radius: .7rem; font: inherit; font-size: 1rem; color: #111; }
+.act-side input:focus-visible { outline: 3px solid var(--navy); outline-offset: 1px; border-color: var(--navy); }
+.act-btn { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 54px; margin-top: .8rem; border: 0; border-radius: 999px; background: var(--sun); color: #111; font: inherit; font-size: 1.08rem; font-weight: 800; text-decoration: none; cursor: pointer; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+.act-btn:disabled { opacity: .7; cursor: default; }
+.act-btn:hover:not(:disabled) { text-decoration: underline; text-underline-offset: .2em; }
+.act-btn.is-off { background: #eee; color: #444; }
+.act-note { margin-top: .75rem; font-size: .9rem; line-height: 1.5; color: var(--muted); }
+.act-note a, .act-link { color: var(--blue); font-weight: 600; }
+.act-link { display: block; width: 100%; margin-top: .5rem; border: 0; background: none; font: inherit; font-size: .9rem; text-decoration: underline; cursor: pointer; }
+.act-me { display: flex; align-items: center; gap: .7rem; margin-top: .6rem; padding: .7rem; border: 1.5px solid #ececec; border-radius: .8rem; }
+.act-me strong { display: block; font-size: .95rem; color: #111; }
+.act-me small { display: block; font-size: .82rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.act-dot { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; color: #fff; font-size: .8rem; font-weight: 700; }
+.act-done { display: flex; align-items: center; gap: .4rem; font-weight: 600; color: #111; }
+.act-error { margin-top: .75rem; font-size: .92rem; color: #b42318; }
+.act-recent { list-style: none; margin-top: .7rem; }
+.act-recent li { display: flex; align-items: center; gap: .6rem; font-size: .95rem; color: #222; }
+.act-recent li + li { margin-top: .5rem; }
+.act-detail .act-facts { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .85rem; }
+.act-detail .act-facts li { padding: .2rem .6rem; border-radius: .5rem; background: #eef6fc; color: var(--navy); font-size: .85rem; font-weight: 500; }
+.act-side-title { font-size: 1.2rem !important; font-weight: 800 !important; color: #111; }

@@ -1,0 +1,147 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getActivityBySlug, getPeopleByIds, formatShortDate, shortName, BRIDGE_URL } from "@/lib/activities";
+import { SignUpCard } from "./sign-up-card";
+import "../activities.css";
+
+export const dynamic = "force-dynamic";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const activity = await getActivityBySlug((await params).slug).catch(() => null);
+  if (!activity) return { title: "Activity not found | Omelora" };
+  return {
+    title: `${activity.title} | Omelora`,
+    description: activity.description ? plain(activity.description).slice(0, 160) : undefined,
+    alternates: { canonical: `/activities/${activity.slug}` },
+  };
+}
+
+/** Markdown links stay as [text](url) in Airtable. Plain text keeps just the link text. */
+const MD_LINK = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+const plain = (text: string) => text.replace(MD_LINK, "$1");
+
+/** Turns [text](url) and bare URLs into links. Bare links show their site name, e.g. "docs.google.com". */
+function linkify(text: string) {
+  return text.split(/(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s]+)/g).map((part, i) => {
+    const md = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+    if (md) return <a key={i} href={md[2]}>{md[1]}</a>;
+    if (!/^https?:\/\//.test(part)) return <span key={i}>{part}</span>;
+    const href = part.replace(/[.,;:!?)]+$/, "");
+    let label = href;
+    try { label = new URL(href).hostname.replace(/^www\./, ""); } catch {}
+    return (
+      <span key={i}>
+        <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+        {part.slice(href.length)}
+      </span>
+    );
+  });
+}
+
+/**
+ * Text in quotes is sample text to copy; everything else is a step.
+ * A quote can span several lines, like a sample letter: open the quote on its first line and close it on its last.
+ */
+function instructionBlocks(text: string) {
+  const blocks: { sample: boolean; text: string }[] = [];
+  let open: string[] | null = null;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/^[-•*]\s*/, "").trim();
+    if (open) {
+      if (/[”"]$/.test(line)) {
+        open.push(line.slice(0, -1));
+        blocks.push({ sample: true, text: open.join("\n").trim() });
+        open = null;
+      } else open.push(line);
+      continue;
+    }
+    if (!line) continue;
+    const quoted = line.match(/^[“"]([\s\S]*)[”"]$/);
+    if (quoted && line.length > 1) blocks.push({ sample: true, text: quoted[1].trim() });
+    else if (/^[“"]/.test(line)) open = [line.slice(1)];
+    else blocks.push({ sample: false, text: line.replace(/\s*alongside this sample text:\s*$/i, "") });
+  }
+  if (open) blocks.push({ sample: true, text: open.join("\n").trim() });
+  return blocks;
+}
+
+export default async function ActivityPage({ params }: Props) {
+  const activity = await getActivityBySlug((await params).slug);
+  if (!activity) notFound();
+
+  const people = await getPeopleByIds(activity.signUpIds.slice(0, 5)).catch(() => []);
+  const byId = new Map(people.map((p) => [p.id, p]));
+  const recent = activity.signUpIds.slice(0, 5).flatMap((id) => {
+    const p = byId.get(id);
+    return p ? [{ id, name: shortName(p), initials: p.initials }] : [];
+  });
+
+  const deadline = formatShortDate(activity.endDate);
+  const facts = [
+    activity.format === "In person" && activity.location ? `In person, ${activity.location}` : activity.format,
+    activity.commitment,
+    activity.hours > 0 ? `${activity.hours} ${activity.hours === 1 ? "hour" : "hours"}` : null,
+    deadline ? `Due ${deadline}` : "Ongoing",
+  ].filter(Boolean) as string[];
+
+  // Group steps, with each sample block under the step before it.
+  const blocks = activity.instructions ? instructionBlocks(activity.instructions) : [];
+  const steps: { text: string; samples: string[] }[] = [];
+  for (const b of blocks) {
+    if (b.sample && steps.length) steps[steps.length - 1].samples.push(b.text);
+    else steps.push({ text: b.text, samples: [] });
+  }
+
+  return (
+    <main className="act">
+      <div className="act-wrap act-detail">
+        <Link href="/activities" className="act-back">← All opportunities</Link>
+        <div className="act-detail-grid">
+          <article>
+            <h1>{activity.title}</h1>
+            {activity.partners && <p className="act-host">{activity.partners}</p>}
+            {facts.length > 0 && (
+              <ul className="act-facts" aria-label="Details">
+                {facts.map((f) => <li key={f}>{f}</li>)}
+              </ul>
+            )}
+            {activity.description && <p className="act-body">{linkify(activity.description)}</p>}
+            {steps.length > 0 && (
+              <section className="act-steps" aria-labelledby="act-steps-title">
+                <h2 id="act-steps-title">Instructions</h2>
+                <ol>
+                  {steps.map((s, i) => (
+                    <li key={i}>
+                      <span className="act-step-n" aria-hidden>{i + 1}</span>
+                      <div>
+                        {linkify(s.text)}
+                        {s.samples.map((t, j) => (
+                          <div key={j} className="act-sample">
+                            <p>{t.includes("\n") ? "Example" : "Copy this message"}</p>
+                            <p>{linkify(t)}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+          </article>
+          <SignUpCard
+            activityId={activity.id}
+            status={activity.status}
+            slotsFilled={activity.slotsFilled}
+            slotsTotal={activity.slotsTotal}
+            recent={recent}
+            bridgeHref={`${BRIDGE_URL}/start/${activity.id}`}
+            note={/\bletters?\b/i.test(activity.title) ? "After you sign up, you'll write your letters in Bridge." : null}
+          />
+        </div>
+      </div>
+    </main>
+  );
+}

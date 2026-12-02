@@ -5,7 +5,7 @@ import "../home.css";
 import "../site-pages.css";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/programs" },
+  alternates: { canonical: "/volunteer" },
   title: "Our Programs | Omelora",
   description: "Volunteer with Omelora or start a chapter: the ways young people bring learning resources to their communities.",
 };

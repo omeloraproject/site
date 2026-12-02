@@ -3,7 +3,16 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async redirects() {
     // The old About page moved to /about (Our Story).
-    return [{ source: "/why-us", destination: "/about", permanent: true }];
+    // Old activities.omelora.org links. These run once that domain is added to this project.
+    // Next keeps the query string on every redirect.
+    const legacy = [{ type: "host" as const, value: "activities.omelora.org" }];
+    return [
+      { source: "/why-us", destination: "/about", permanent: true },
+      { source: "/programs", destination: "/volunteer", permanent: true },
+      { source: "/", has: legacy, destination: "https://www.omelora.org/activities", permanent: true },
+      { source: "/activities", has: legacy, destination: "https://www.omelora.org/activities", permanent: true },
+      { source: "/:slug((?!api|_next).*)", has: legacy, destination: "https://www.omelora.org/activities/:slug", permanent: true },
+    ];
   },
 };
 

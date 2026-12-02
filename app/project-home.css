@@ -27,7 +27,7 @@
 .oh-actions {display:flex;align-items:center;justify-content:center;gap:.7rem;flex-wrap:wrap;font-weight:700}
 .oh-actions a {display:inline-flex;align-items:center;gap:.5rem;min-height:46px;border-radius:99px;padding:.7rem 1.3rem}
 .oh-actions a.is-projects {background:var(--sun);color:var(--ink)}
-.oh-actions a.is-teams {background:#fff;color:var(--navy);border:1.5px solid var(--sky-2)}
+.oh-actions a.is-teams {background:#fff;color:var(--navy);border:1.5px solid #e5e5e3}
 /* Holiday Service Challenge button: a little snowy scene. Snow dots in a pale winter sky, a snowbank along the bottom. */
 .oh-actions a.is-holiday {position:relative;overflow:hidden;color:var(--navy);border:1.5px solid #a9d8f5;
   background:
