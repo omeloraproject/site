@@ -1,25 +1,18 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
 import "../site-pages.css";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
-  title: "Our Story | Omelora",
+  title: "Why We Exist | Omelora",
   description:
     "How a book drive for an orphanage in Nigeria became Omelora, a youth-led nonprofit helping young people become changemakers in education.",
 };
 
-const PROBLEM_STATS = [
-  { stat: "55%", detail: "of young people can't read a simple story." },
-  { stat: "80%", detail: "of schools don't teach biodiversity." },
-  { stat: "Millions", detail: "lack the health literacy to navigate basic medical care." },
-];
-
 export default function AboutPage() {
   return (
     <>
-      <PageHero title="Our Story" lead="Omelora means changemaker in Igbo. We help young people become changemakers in their communities." />
+      <PageHero title="Why We Exist" lead="Omelora means changemaker in Igbo. We help young people become changemakers in their communities." />
 
       <section className="sp-section">
         <div className="sp-wrap sp-prose">
@@ -47,50 +40,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="sp-section is-tinted">
-        <div className="sp-wrap">
-          <h2 className="sp-title ft-deacon">The Problem</h2>
-          <div className="sp-prose">
-            <p>
-              Today, millions of young people are surrounded by information, but much of it is too complex, too technical, or too
-              digital to be useful. Reports, curricula, and educational resources are often created for institutions, not for the
-              children and youth who are meant to inherit the problems those materials describe.
-            </p>
-          </div>
-          <div className="sp-cards" style={{ marginTop: "2.5rem" }}>
-            {PROBLEM_STATS.map((s) => (
-              <div key={s.stat} className="sp-card">
-                <h3 className="ft-deacon" style={{ fontSize: "2.25rem", color: "var(--red)" }}>{s.stat}</h3>
-                <p>{s.detail}</p>
-              </div>
-            ))}
-          </div>
-          <div className="sp-prose" style={{ marginTop: "2.5rem" }}>
-            <p>These are life skills, and millions of young people are growing up without them. The knowledge exists. It was just never made for them.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="sp-section">
-        <div className="sp-wrap">
-          <h2 className="sp-title ft-deacon">How We Work</h2>
-          <div className="sp-prose">
-            <p>
-              Omelora gives young people the tools to lead Education Action Projects with trusted community partners. Learning
-              centers tell us what their students need. Omelora provides the structure, and young changemakers collect, create,
-              and deliver it.
-            </p>
-            <p>
-              Internationally, we go further than supplies: we help schools start small programs, like school farms and mini
-              libraries, that keep supporting their students long after we leave.
-            </p>
-          </div>
-          <div className="sp-actions">
-            <Link href="/programs" className="sp-btn">Our programs</Link>
-            <Link href="/team" className="sp-btn is-outline">Meet our team</Link>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

@@ -13,6 +13,9 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const projectsData = unstable_cache(getPublicProjects, ["home-public-projects-v2"], { revalidate: 300 });
+/** The Teams leaderboard is hidden for now. Set to true to show it again. */
+const SHOW_TEAMS = false;
+
 const teamsData = unstable_cache(getPublicParticipations, ["home-public-participations-v3"], { revalidate: 300 });
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
@@ -81,7 +84,7 @@ async function ProjectHub() {
       <header className="oh-heading"><h2>Projects</h2><Link href="/projects">View all projects →</Link></header>
       {featured.length ? <ul className="oh-projects">{featured.map(p => <ProjectCard key={p.id} project={p} teams={[...clubs.values()].filter(c => c.projects.has(p.id))} />)}</ul> : <p>{active ? "New projects open soon." : "We can't load projects right now. Please try again soon."}</p>}
     </section>
-    <section className="oh-teams" id="clubs" aria-labelledby="teams-heading">
+    {SHOW_TEAMS && <section className="oh-teams" id="clubs" aria-labelledby="teams-heading">
       <h2 className="oh-teams-title" id="teams-heading">Teams</h2>
       <div className="oh-teams-grid">
         <div className="oh-board">
@@ -109,7 +112,7 @@ async function ProjectHub() {
         <p>Choose a project and rally your club to help fund it.</p>
         <Link href="/teams/new">Become a team →</Link>
       </div>
-    </section>
+    </section>}
   </>;
 }
 
@@ -122,7 +125,7 @@ export default function Home() {
       <div className="oh-copy">
         <h1>We break barriers <em>in education</em></h1>
         <p>We find what keeps students at a learning center from learning. Then we build a fix, rally advocacy clubs to fund it, and bring it to the center.</p>
-        <div className="oh-actions"><a className="is-projects" href="#projects">Projects</a><a className="is-teams" href="#clubs">Teams</a><Link className="is-holiday" href="/holiday-service-challenge-2026">Holiday Service Challenge 2026</Link></div>
+        <div className="oh-actions"><a className="is-projects" href="#projects">Projects</a><Link className="is-teams" href="/teams">Teams</Link><Link className="is-holiday" href="/holiday-service-challenge-2026">Holiday Service Challenge 2026</Link></div>
       </div>
       <div className="oh-places oh-places-right">{PLACES.slice(2).map(p => <div key={p.country} className="oh-place">
         <CountryBadge country={p.country} image={p.image} color={p.color} tilt={p.tilt} />

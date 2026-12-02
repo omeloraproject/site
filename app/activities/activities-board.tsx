@@ -1,0 +1,151 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { LuCheck, LuSearch } from "react-icons/lu";
+import { avatarColor } from "@/lib/avatar";
+
+export type BoardListing = {
+  id: string;
+  href: string;
+  title: string;
+  host: string;
+  partners: string | null;
+  format: "From home" | "In person" | null;
+  location: string | null;
+  commitment: "One-time" | "Recurring" | null;
+  hours: number;
+  deadline: string | null;
+  description: string | null;
+  supports: { name: string; href: string }[];
+  keywords: string;
+  signUps: number;
+  avatars: { id: string; initials: string }[];
+};
+
+type Format = "From home" | "In person";
+type Commitment = "One-time" | "Recurring";
+
+function Filter({ label, pressed, onClick }: { label: string; pressed: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className="act-filter" aria-pressed={pressed} onClick={onClick}>
+      {pressed && <LuCheck aria-hidden />}
+      {label}
+    </button>
+  );
+}
+
+function Row({ l }: { l: BoardListing }) {
+  const meta = [
+    l.partners,
+    l.format === "In person" && l.location ? `In person, ${l.location}` : l.format,
+    l.commitment,
+    l.hours > 0 ? `${l.hours} ${l.hours === 1 ? "hour" : "hours"}` : null,
+    l.deadline ? `Due ${l.deadline}` : "Ongoing",
+  ].filter(Boolean) as string[];
+  return (
+    <li className="act-row">
+      <div className="act-row-main">
+        <h3>{l.title}</h3>
+        <p className="act-meta">
+          {meta.map((m) => <span key={m}>{m}</span>)}
+        </p>
+        {l.supports.length > 0 && (
+          <p className="act-supports">
+            Supports{" "}
+            {l.supports.map((p, i) => (
+              <span key={p.href}>
+                {i > 0 && ", "}
+                <Link href={p.href}>{p.name}</Link>
+              </span>
+            ))}
+          </p>
+        )}
+      </div>
+      <div className="act-row-side">
+        {l.signUps > 0 ? (
+          <p className="act-people">
+            {l.avatars.length > 0 && (
+              <span className="act-avatars" aria-hidden>
+                {l.avatars.map((a) => (
+                  <span key={a.id} className={avatarColor(a.id)}>{a.initials}</span>
+                ))}
+                {l.signUps > l.avatars.length && <span className="is-more">…</span>}
+              </span>
+            )}
+            {l.signUps} signed up
+          </p>
+        ) : <p className="act-people">Be the first to join</p>}
+        <Link href={l.href} className="act-action" aria-label={`View ${l.title}`}>
+          View <span aria-hidden>→</span>
+        </Link>
+      </div>
+    </li>
+  );
+}
+
+export function ActivitiesBoard({ listings }: { listings: BoardListing[] }) {
+  const [query, setQuery] = useState("");
+  const [format, setFormat] = useState<Format | null>(null);
+  const [commitment, setCommitment] = useState<Commitment | null>(null);
+  // One-time and Recurring only appear once records carry a commitment.
+  const hasCommitment = listings.some((l) => l.commitment);
+
+  const shown = useMemo(() => {
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return listings.filter((l) => {
+      if (format && l.format !== format) return false;
+      if (commitment && l.commitment !== commitment) return false;
+      const text = `${l.title} ${l.host} ${l.partners ?? ""} ${l.description ?? ""} ${l.supports.map((p) => p.name).join(" ")} ${l.keywords}`.toLowerCase();
+      return words.every((w) => text.includes(w));
+    });
+  }, [listings, query, format, commitment]);
+
+  const filtered = !!(query.trim() || format || commitment);
+  const reset = () => { setQuery(""); setFormat(null); setCommitment(null); };
+
+  return (
+    <section aria-labelledby="act-open-title">
+      <h2 id="act-open-title" className="act-sr">Open opportunities</h2>
+      <div className="act-tools">
+        <div className="act-search">
+          <label htmlFor="act-search" className="act-sr">Search activities</label>
+          <LuSearch aria-hidden />
+          <input
+            id="act-search"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search activities"
+            autoComplete="off"
+          />
+        </div>
+        <div className="act-filters" role="group" aria-label="Filter activities">
+          <Filter label="All" pressed={!format && !commitment} onClick={() => { setFormat(null); setCommitment(null); }} />
+          <Filter label="From home" pressed={format === "From home"} onClick={() => setFormat(format === "From home" ? null : "From home")} />
+          <Filter label="In person" pressed={format === "In person"} onClick={() => setFormat(format === "In person" ? null : "In person")} />
+          {hasCommitment && (
+            <>
+              <Filter label="One-time" pressed={commitment === "One-time"} onClick={() => setCommitment(commitment === "One-time" ? null : "One-time")} />
+              <Filter label="Recurring" pressed={commitment === "Recurring"} onClick={() => setCommitment(commitment === "Recurring" ? null : "Recurring")} />
+            </>
+          )}
+        </div>
+        <p className="act-count" aria-live="polite">
+          {shown.length} {shown.length === 1 ? "activity" : "activities"}
+        </p>
+      </div>
+
+      {shown.length > 0 ? (
+        <ul className="act-list">
+          {shown.map((l) => <Row key={l.id} l={l} />)}
+        </ul>
+      ) : (
+        <div className="act-empty">
+          <p>{listings.length === 0 ? "New activities are coming soon." : "No activities match your search and filters."}</p>
+          {filtered && <button type="button" onClick={reset}>Clear search and filters</button>}
+        </div>
+      )}
+    </section>
+  );
+}
