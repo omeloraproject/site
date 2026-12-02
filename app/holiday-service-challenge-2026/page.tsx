@@ -23,15 +23,15 @@ const getProjects = unstable_cache(
   { revalidate: 300 },
 );
 
-// Only Teams with Status Approved and this campaign in their Campaigns field.
-const getRoster = unstable_cache(() => getCampaignTeams(C.airtableCampaign).catch(() => []), ["holiday-2026-roster-v3"], { revalidate: 300 });
+// Teams with this campaign in their Campaigns field, Approved or Pending Approval.
+const getRoster = unstable_cache(() => getCampaignTeams(C.airtableCampaign).catch(() => []), ["holiday-2026-roster-v4"], { revalidate: 300, tags: [C.rosterTag] });
 
 const SECTIONS: GuideLink[] = [
   { id: "overview", label: "Overview" },
   { id: "register", label: "Register your club" },
+  { id: "teams", label: "Participating teams" },
   { id: "projects", label: "Projects" },
   { id: "budget", label: "Budget" },
-  { id: "teams", label: "Participating teams" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -126,6 +126,17 @@ export default async function HolidayServiceChallenge() {
             </div>
           </section>
 
+          <section className="hsg-section" id="teams" aria-labelledby="teams-heading">
+            <h2 id="teams-heading">Participating teams</h2>
+            {roster.length > 0 ? (
+              <ul className="hsg-roster">
+                {roster.map((t) => <li key={t.slug ?? t.name}>{t.slug ? <Link href={`/teams/${t.slug}`}>{t.name}</Link> : t.name}</li>)}
+              </ul>
+            ) : (
+              <p className="hsg-muted">No clubs yet. <a href="#register">Register yours</a> to be the first.</p>
+            )}
+          </section>
+
           <section className="hsg-section" id="projects" aria-labelledby="projects-heading">
             <h2 id="projects-heading">What we’re funding</h2>
             <ul className="hsg-cards">
@@ -167,17 +178,6 @@ export default async function HolidayServiceChallenge() {
                 <tr><th scope="row">Initial planned expenses</th><td>{range(totalMin, totalMax)}</td></tr>
               </tfoot>
             </table>
-          </section>
-
-          <section className="hsg-section" id="teams" aria-labelledby="teams-heading">
-            <h2 id="teams-heading">Participating teams</h2>
-            {roster.length > 0 ? (
-              <ul className="hsg-roster">
-                {roster.map((t) => <li key={t.slug}><Link href={`/teams/${t.slug}`}>{t.name}</Link></li>)}
-              </ul>
-            ) : (
-              <p className="hsg-muted">No clubs yet. <a href="#register">Register yours</a> to be the first.</p>
-            )}
           </section>
 
           <section className="hsg-section" id="contact" aria-labelledby="contact-heading">

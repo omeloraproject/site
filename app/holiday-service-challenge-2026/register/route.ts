@@ -1,4 +1,5 @@
 import { NextResponse, after } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { registerCampaignTeam } from "@/lib/teams";
 import { HOLIDAY_CHALLENGE_2026 as C } from "@/lib/campaigns/holiday-service-challenge-2026";
 import { holidaySignupEmail } from "@/lib/campaigns/holiday-signup-email";
@@ -38,6 +39,9 @@ export async function POST(request: Request) {
       projectIds: C.projects.flatMap((p) => (p.projectId ? [p.projectId] : [])),
       targetDate: C.endDate,
     });
+    // Show the new club in "Participating teams" on the next page load.
+    revalidateTag(C.rosterTag, { expire: 0 });
+    revalidatePath(C.path);
     after(async () => {
       try {
         await sendEmail({ to: leaderEmail, replyTo: C.organizer.email, ...holidaySignupEmail(clubName) });

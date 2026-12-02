@@ -403,13 +403,17 @@ export async function registerCampaignTeam(input: CampaignSignup): Promise<void>
   }
 }
 
-/** Approved Teams registered for a campaign, by name. Public facts only. */
-export async function getCampaignTeams(campaign: string): Promise<{ name: string; slug: string }[]> {
+/**
+ * Teams registered for a campaign, by name. Public facts only.
+ * Includes clubs still Pending Approval so a club shows as soon as it registers; Rejected teams never show.
+ * `slug` is set only for Approved teams, since only those have a public team page.
+ */
+export async function getCampaignTeams(campaign: string): Promise<{ name: string; slug: string | null }[]> {
   const rows = await listAllRecords<TeamFields>("Teams", {
-    filterByFormula: `AND({Status}='Approved', FIND('${escapeFormulaString(campaign)}', ARRAYJOIN({Campaigns}, '|')))`,
+    filterByFormula: `AND(OR({Status}='Approved', {Status}='Pending Approval'), FIND('${escapeFormulaString(campaign)}', ARRAYJOIN({Campaigns}, '|')))`,
   });
   return rows
     .filter((r) => (r.fields.Campaigns ?? []).includes(campaign))
-    .map((r) => { const t = toTeam(r); return { name: t.name, slug: t.slug }; })
+    .map((r) => { const t = toTeam(r); return { name: t.name, slug: r.fields.Status === "Approved" ? t.slug : null }; })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
