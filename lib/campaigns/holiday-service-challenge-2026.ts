@@ -33,6 +33,8 @@ export const HOLIDAY_CHALLENGE_2026 = {
   givebutterUrl: "https://givebutter.com/kfk2025" as string | null,
   /** Value saved in the Teams "Campaigns" field for every registered club. */
   airtableCampaign: "2026 Holiday Service Challenge",
+  /** Cache tag on the participating-teams list. The register route expires it so a new club shows right away. */
+  rosterTag: "holiday-2026-roster",
   contactEmail: "kyra@omelora.org",
   /** Person clubs contact with questions. Also the reply-to on the signup email. */
   organizer: { name: "Kyra Ezikeuzor", handle: "@kyraezikeuzor", email: "koe2103@columbia.edu" },
