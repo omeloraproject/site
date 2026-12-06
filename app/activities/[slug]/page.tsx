@@ -98,7 +98,7 @@ export default async function ActivityPage({ params }: Props) {
   return (
     <main className="act">
       <div className="act-wrap act-detail">
-        <Link href="/activities" className="act-back">← All opportunities</Link>
+        <Link href="/activities" className="act-back">← All activities</Link>
         <div className="act-detail-grid">
           <article>
             <h1>{activity.title}</h1>

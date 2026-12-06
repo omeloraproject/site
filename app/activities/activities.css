@@ -86,6 +86,9 @@
 @media (max-width: 860px) { .act-detail-grid { grid-template-columns: 1fr; gap: 1.5rem; } }
 .act-detail h1 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; color: var(--sr-ink); text-wrap: balance; }
 .act-detail .act-host { font-size: 1rem; }
+/* Reading text (description, instruction steps, sample) in the text font, Sora. Everything around it stays in the ui font. */
+.act-body, .act-steps ol, .act-sample { font-family: var(--sr-font-text); }
+.act-step-n { font-family: var(--sr-font-ui); }
 .act-body { margin-top: 1rem; max-width: 68ch; font-size: 1.05rem; line-height: 1.65; color: var(--sr-text-soft); white-space: pre-line; }
 .act-steps { margin-top: 1.75rem; border: 1.5px solid var(--sr-border); border-radius: 1.25rem; padding: 1.4rem 1.5rem; }
 .act-steps h2 { font-size: 1.15rem; font-weight: 700; color: var(--sr-ink); margin-bottom: .75rem; }
@@ -126,5 +129,6 @@
 .act-recent li { display: flex; align-items: center; gap: .6rem; font-size: .95rem; color: #222; }
 .act-recent li + li { margin-top: .5rem; }
 .act-detail .act-facts { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .85rem; }
-.act-detail .act-facts li { padding: .2rem .6rem; border-radius: .5rem; background: #eef6fc; color: var(--navy); font-size: .85rem; font-weight: 500; }
+/* Fact tags: grey outline, the same border grey as the site's buttons and cards */
+.act-detail .act-facts li { padding: .2rem .6rem; border: var(--sr-btn-border) solid var(--sr-border); border-radius: var(--sr-radius-sm); background: var(--sr-white); color: var(--sr-text); font-size: .85rem; font-weight: 500; }
 .act-side-title { font-size: 1.2rem !important; font-weight: 800 !important; color: var(--sr-ink); }

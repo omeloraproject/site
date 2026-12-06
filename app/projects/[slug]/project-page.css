@@ -1,4 +1,5 @@
-/* Individual project page: one centered reading column. Uses the site's body font, not the Inter set on /projects. */
+/* Individual project page: one centered reading column.
+   Fonts follow Sunrise: ui font (DM Sans) for the page, text font (Sora) for the story, meta font (Inter) for small grey details. */
 .pp {
   --navy: #10245a;
   --link: #0a6fd1;
@@ -8,7 +9,7 @@
   max-width: 720px;
   margin: 0 auto;
   padding: clamp(2rem, 5vw, 3.5rem) clamp(1.1rem, 4vw, 1.5rem) 4rem;
-  font-family: var(--font-text);
+  font-family: var(--sr-font-ui);
   color: #111;
   line-height: 1.6;
 }
@@ -34,11 +35,11 @@
 /* Sections, separated by thin rules */
 .pp-section { margin-top: 1.75rem; padding-top: 1.75rem; border-top: 1px solid var(--rule); }
 .pp-gallery + .pp-section, .pp-head + .pp-section { border-top: 0; padding-top: 0; }
-.pp-h2 { font-family: var(--font-body); font-weight: 700; font-size: 1.25rem; letter-spacing: -.01em; color: var(--navy); margin-bottom: .8rem; }
-.pp-h3 { font-family: var(--font-body); font-weight: 700; font-size: 1rem; color: #111; margin: 1rem 0 .4rem; }
+.pp-h2 { font-family: var(--sr-font-ui); font-weight: 700; font-size: 1.25rem; letter-spacing: -.01em; color: var(--navy); margin-bottom: .8rem; }
+.pp-h3 { font-family: var(--sr-font-ui); font-weight: 700; font-size: 1rem; color: #111; margin: 1rem 0 .4rem; }
 .pp-anchor { scroll-margin-top: calc(var(--header) + 1rem); }
 .pp-story p + p { margin-top: .7rem; }
-.pp-story p { font-size: 1.05rem; }
+.pp-story p { font-family: var(--sr-font-text); font-size: 1.05rem; }
 .pp-story p.pp-muted { font-size: .95rem; }
 .pp-link { margin-top: .8rem; }
 
@@ -57,7 +58,7 @@
 .pp-item-img img { width: 100%; height: 100%; object-fit: cover; }
 .pp-item-body { flex: 1; min-width: 0; }
 .pp-item-name { font-weight: 700; line-height: 1.3; }
-.pp-item-meta { font-size: .85rem; color: var(--muted); }
+.pp-item-meta { font-family: var(--sr-font-meta); font-size: .85rem; color: var(--muted); }
 .pp-item-action { flex: none; }
 .pp-item-action svg { width: 1rem; height: 1rem; }
 .pp-add { display: inline-flex; align-items: center; gap: .3rem; min-height: 40px; padding: .4rem .9rem; border-radius: 99px; border: 1.5px solid #cfe6f8; background: #fff; color: var(--navy); font-weight: 700; cursor: pointer; }
@@ -102,7 +103,7 @@
 .pp-rows li:last-child .pp-row { border-bottom: 1px solid var(--rule); }
 .pp-row:hover { background: #f9fafc; }
 .pp-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
-.pp-row-main .pp-muted { font-size: .85rem; }
+.pp-row-main .pp-muted { font-family: var(--sr-font-meta); font-size: .85rem; }
 .pp-row-side { flex: none; font-size: .9rem; font-weight: 600; color: var(--navy); }
 
 /* Phones: a Donate bar once items are picked. */
