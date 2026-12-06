@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Inter, Sora } from "next/font/google";
+/** Sunrise: Omelora's shared design tokens (--sr-*), from the sunrise repo. */
+import "@omelora/sunrise/sunrise.css";
 import "./globals.css";
 import "./font-trial.css";
 import Navbar from "@/components/navbar";
