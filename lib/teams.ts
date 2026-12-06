@@ -42,6 +42,8 @@ type TeamFields = {
   "Reported Raised"?: number;
   /** Campaigns the Team registered for, such as "2026 Holiday Service Challenge". */
   Campaigns?: string[];
+  /** Where the club is with Omelora (Discovered … Registered … Active). Internal only. */
+  "Relationship Status"?: string;
 };
 
 type TeamProjectFields = {
@@ -374,6 +376,12 @@ export async function registerCampaignTeam(input: CampaignSignup): Promise<void>
   if (!organizer) updates["Organizer Email"] = email;
   const campaigns = team.fields.Campaigns ?? [];
   if (!campaigns.includes(input.campaign)) updates.Campaigns = [...campaigns, input.campaign];
+  // A club imported from outreach research is a hidden "Prospect". Registering makes it a real Team awaiting approval,
+  // so it shows on the campaign roster like any new club.
+  if (team.fields.Status === "Prospect") {
+    updates.Status = "Pending Approval";
+    updates["Relationship Status"] = "Registered";
+  }
   if (Object.keys(updates).length) await updateRecord("Teams", team.id, updates);
 
   // The Team record was just read, so its link list includes links from any earlier, partly failed attempt.
