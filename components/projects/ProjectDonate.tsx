@@ -122,7 +122,7 @@ export function ProjectDonate(props: Props) {
 
   return (
     <section className="pp-section" aria-labelledby="donate-items">
-      <h2 id="donate-items" className="pp-h2 pp-anchor">{completed ? "Project progress" : "Give items"}</h2>
+      <h2 id="donate-items" className="pp-h2 pp-anchor">{completed || items.length === 0 ? "Project progress" : "Give items"}</h2>
 
       {showProgress && (
         <div className="pp-progress">
@@ -143,9 +143,7 @@ export function ProjectDonate(props: Props) {
       {!completed && props.supportingName && <p className="pp-credit">Supporting {props.supportingName}</p>}
       {!completed && props.designation && <p className="pp-muted">{props.designation}</p>}
 
-      {items.length === 0 ? (
-        !completed && <p className="pp-muted">Items for this project are coming soon.</p>
-      ) : (
+      {items.length > 0 && (
         <ul className="pp-items">
           {items.map((item) => (
             <ItemRow key={item.id} item={item} inCart={cart[item.id] ?? 0} locked={completed} onChange={(d) => change(item, d)} />

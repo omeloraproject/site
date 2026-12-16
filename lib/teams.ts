@@ -16,7 +16,7 @@ import { getPublicProjectsByIds, PUBLIC_STATUSES, type ProjectSummary } from "@/
 /*
  * Teams are groups that fundraise for Projects. Airtable holds:
  *   Teams          one row per Team. Only Status "Approved" is public.
- *   Team Projects  one row per Team supporting one Project, with that Team's goal.
+ *   Team Fundraisers  one row per Team supporting one Project, with that Team's goal.
  *   Donations      "Linked Team Project" gives a gift Team credit. The gift still
  *                  links to its Project, so it counts once for each.
  * Organizer Email never leaves the server.
@@ -139,7 +139,7 @@ function verifiedTotals(donations: Donation[]) {
 export async function getPublicParticipations(): Promise<TeamParticipation[]> {
   const [teams, links, donations] = await Promise.all([
     safeList<TeamFields>("Teams", "{Status}='Approved'"),
-    safeList<TeamProjectFields>("Team Projects"),
+    safeList<TeamProjectFields>("Team Fundraisers"),
     fetchAllDonations(),
   ]);
   if (!teams.length || !links.length) return [];
@@ -234,7 +234,7 @@ export async function getTeamBySlug(slug: string): Promise<TeamPage | null> {
 export async function getCreditableTeamProject(teamProjectId: string, projectId: string): Promise<{ id: string; teamName: string } | null> {
   if (!/^rec[a-zA-Z0-9]+$/.test(teamProjectId)) return null;
   try {
-    const link = await getRecord<TeamProjectFields>("Team Projects", teamProjectId);
+    const link = await getRecord<TeamProjectFields>("Team Fundraisers", teamProjectId);
     if (!link || (link.fields.Status?.trim() || "Active") !== "Active") return null;
     if (!(link.fields["Linked Project"] ?? []).includes(projectId)) return null;
     const teamId = link.fields["Linked Team"]?.[0];
@@ -294,7 +294,7 @@ export async function createTeam(input: NewTeam): Promise<{ teamId: string }> {
   await updateRecord("Teams", team.id, { Slug: buildTeamSlug(input.name, team.id) });
 
   await createRecord(
-    "Team Projects",
+    "Team Fundraisers",
     {
       Name: input.name,
       "Linked Team": [team.id],
@@ -388,7 +388,7 @@ export async function registerCampaignTeam(input: CampaignSignup): Promise<void>
   const teamId = team.id;
   const linkIds = team.fields["Linked Team Projects"] ?? [];
   const links = linkIds.length
-    ? await listAllRecords<TeamProjectFields>("Team Projects", { filterByFormula: `OR(${linkIds.map((id) => `RECORD_ID()='${id}'`).join(",")})` })
+    ? await listAllRecords<TeamProjectFields>("Team Fundraisers", { filterByFormula: `OR(${linkIds.map((id) => `RECORD_ID()='${id}'`).join(",")})` })
     : [];
   const linked = new Set(
     links.filter((l) => (l.fields["Linked Team"] ?? []).includes(teamId)).flatMap((l) => l.fields["Linked Project"] ?? [])
@@ -397,7 +397,7 @@ export async function registerCampaignTeam(input: CampaignSignup): Promise<void>
   for (const projectId of input.projectIds) {
     if (linked.has(projectId)) continue;
     await createRecord(
-      "Team Projects",
+      "Team Fundraisers",
       {
         Name: name,
         "Linked Team": [team.id],

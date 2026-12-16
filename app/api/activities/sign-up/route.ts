@@ -52,9 +52,9 @@ export async function POST(request: Request) {
 
       const cancelled = mine.find((c) => c.status.trim().toLowerCase() === "cancelled");
       if (cancelled) {
-        await updateRecord("Claims", cancelled.id, { Status: "Claimed" });
+        await updateRecord("Sign Ups", cancelled.id, { Status: "Claimed" });
       } else {
-        await createRecord("Claims", {
+        await createRecord("Sign Ups", {
           "Linked Person": [person.id],
           "Linked Activity": [activityId],
           Status: "Claimed",

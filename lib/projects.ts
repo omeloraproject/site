@@ -28,6 +28,8 @@ type ProjectFields = {
   Summary?: string;
   "Linked Activities"?: string[];
   "Impact Report"?: string;
+  /** The project's goal in dollars. */
+  "Fundraising Goal"?: number;
 };
 
 type ActivityFields = {
@@ -151,6 +153,8 @@ function verifiedForProject(donations: Donation[], projectId: string) {
 }
 
 type SupplyRecord = { id: string; fields: SupplyFields };
+/** The Supplies table is gone from Airtable, so projects have no items to buy. Reading it would break every project page. */
+const NO_SUPPLIES: SupplyRecord[] = [];
 
 /** Items for one project, with verified funded counts. Works on already-loaded records. */
 function buildItems(projectId: string, supplies: SupplyRecord[], donations: Donation[]) {
@@ -185,14 +189,11 @@ function buildItems(projectId: string, supplies: SupplyRecord[], donations: Dona
 }
 
 export async function getProjectSupplies(projectId: string): Promise<{ items: ProjectItem[]; donations: Donation[] }> {
-  const [records, donations] = await Promise.all([listAllRecords<SupplyFields>("Supplies"), fetchAllDonations()]);
-  return buildItems(projectId, records, donations);
+  return buildItems(projectId, NO_SUPPLIES, await fetchAllDonations());
 }
 
 const itemsNeeded = (items: ProjectItem[]) => items.reduce((sum, item) => sum + Math.max(0, item.quantityNeeded - item.quantitySourcedInKind), 0);
 const itemsFunded = (items: ProjectItem[]) => items.reduce((sum, item) => sum + Math.min(item.funded, item.quantityNeeded), 0);
-const goalFor = (items: ProjectItem[]) =>
-  Math.round(items.reduce((sum, item) => sum + item.price * Math.max(0, item.quantityNeeded - item.quantitySourcedInKind), 0) * 100) / 100;
 
 function stageFor(status: string | null, items: ProjectItem[]): FulfillmentStage {
   if (status === "Completed") return 3;
@@ -263,7 +264,7 @@ export async function getProjectBySlug(slug: string): Promise<ProjectPage | null
     impactReport: f["Impact Report"]?.trim() || null,
     country: countryFromLocation(centerLocation),
     status,
-    goal: goalFor(items),
+    goal: num(f["Fundraising Goal"]),
     stage: stageFor(status, items),
     items,
     itemsNeeded: itemsNeeded(items),
@@ -308,14 +309,13 @@ export const PUBLIC_STATUSES = ["Confirmed", "Active", "Review", "Completed"];
 
 type ProjectRecord = { id: string; createdTime: string; fields: ProjectFields };
 
-/** Supplies, Donations and Partners, read once and shared by every card on a page. */
+/** Donations and Partners, read once and shared by every card on a page. */
 async function loadSharedData() {
-  const [supplies, donations, partners] = await Promise.all([
-    listAllRecords<SupplyFields>("Supplies"),
+  const [donations, partners] = await Promise.all([
     fetchAllDonations(),
     listAllRecords<PartnerFields>("Partners"),
   ]);
-  return { supplies, donations, partners: new Map(partners.map((p) => [p.id, p.fields])) };
+  return { supplies: NO_SUPPLIES, donations, partners: new Map(partners.map((p) => [p.id, p.fields])) };
 }
 
 function toSummary(record: ProjectRecord, data: Awaited<ReturnType<typeof loadSharedData>>): ProjectSummary {
@@ -336,7 +336,7 @@ function toSummary(record: ProjectRecord, data: Awaited<ReturnType<typeof loadSh
     centerLocation,
     country: countryFromLocation(centerLocation),
     amountRaised: donations.reduce((sum, d) => sum + d.value, 0),
-    goal: goalFor(items),
+    goal: num(record.fields["Fundraising Goal"]),
     stage: stageFor(record.fields.Status?.trim() || null, items),
     cardTitle: record.fields["Card title"]?.trim() || name,
     cardSummary: record.fields.Summary?.trim() || null,

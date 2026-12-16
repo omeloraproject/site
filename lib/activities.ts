@@ -1,6 +1,6 @@
 /**
  * Volunteer activities for /activities. Ported from the activities.omelora.org app.
- * Sign ups live in the Claims table. Only the fields below reach the browser;
+ * Sign ups live in the Sign Ups table. Only the fields below reach the browser;
  * "Rollup Emails" and other private fields are never read.
  */
 import { unstable_cache } from "next/cache";
@@ -150,7 +150,7 @@ async function fetchClaimsByIds(ids: string[]): Promise<Claim[]> {
   const chunks: string[][] = [];
   for (let i = 0; i < valid.length; i += 50) chunks.push(valid.slice(i, i + 50));
   const pages = await Promise.all(
-    chunks.map((chunk) => listAllRecords<ClaimFields>("Claims", { filterByFormula: `OR(${chunk.map((id) => `RECORD_ID()='${id}'`).join(",")})` })),
+    chunks.map((chunk) => listAllRecords<ClaimFields>("Sign Ups", { filterByFormula: `OR(${chunk.map((id) => `RECORD_ID()='${id}'`).join(",")})` })),
   );
   return pages.flat().map(mapClaim);
 }
@@ -160,7 +160,7 @@ export const getActivities = unstable_cache(
   async (): Promise<Activity[]> => {
     const [records, claimRecords] = await Promise.all([
       listAllRecords<ActivityFields>("Activities"),
-      listAllRecords<ClaimFields>("Claims"),
+      listAllRecords<ClaimFields>("Sign Ups"),
     ]);
     const claims = claimRecords.map(mapClaim);
     return records.map((r) => mapActivity(r, claims)).filter((a): a is Activity => !!a);
