@@ -19,12 +19,13 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ club?: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const project = await getProjectBySlug(slug).catch(() => null);
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const [{ slug }, { club: code }] = await Promise.all([params, searchParams]);
+  const [project, club] = await Promise.all([getProjectBySlug(slug).catch(() => null), clubFromCode(code)]);
   return project
     ? {
-        title: `${project.name} | Omelora`,
+        // A club's own link greets the club when someone shares it in a message.
+        title: club && project.signUpOpen ? `${club.name}, let's fundraise together!` : `${project.name} | Omelora`,
         description: project.cardSummary ?? project.summary ?? undefined,
         alternates: { canonical: `/projects/${project.slug}` },
         openGraph: project.imageUrl ? { images: [project.imageUrl] } : undefined,
