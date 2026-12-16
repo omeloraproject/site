@@ -6,7 +6,10 @@ import { getPublicProjects } from "@/lib/projects";
 import { getPublicParticipations } from "@/lib/teams";
 import { CountryBadge } from "@/components/country-badge";
 import { HowItWorks } from "@/components/how-it-works";
+import { ImpactStrip } from "@/components/impact-strip";
+import { PartnerLogos } from "@/components/partner-logos";
 import { ProjectCard } from "@/components/project-card";
+import { NONPROFIT_LINE } from "@/lib/sponsor";
 import "./project-home.css";
 import type { Metadata } from "next";
 
@@ -19,13 +22,6 @@ const SHOW_TEAMS = false;
 const teamsData = unstable_cache(getPublicParticipations, ["home-public-participations-v4"], { revalidate: 300 });
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
-/** Impact strip figures, shown under How it works. */
-const IMPACT = [
-  { value: "3,221", label: "Volunteers since 2024" },
-  { value: "65", label: "Countries" },
-  { value: "473", label: "Learners reached" },
-];
-
 /** Hero circles. Colors come from the Climate Cardinals report palette. */
 const PLACES = [
   { country: "Nigeria", image: "/imgs/nigeria.jpg", color: "#3953f6", tilt: -4 },
@@ -33,17 +29,6 @@ const PLACES = [
   { country: "Uganda", image: "/imgs/uganda.jpg", color: "#ec5b9f", tilt: 4 },
   { country: "Houston", image: "/imgs/how-equip.jpg", color: "#1fa25a", tilt: -3 },
 ];
-
-/** Partner logos, loaded from each partner's own site and shown in black. Entries without src show the name as text. */
-const LOGOS: { name: string; src?: string }[] = [
-  { name: "UNICEF USA", src: "https://www.unicefusa.org/themes/_custom/sd/logo-print.svg" },
-  { name: "Labdoo.org" },
-  { name: "International Book Project", src: "https://intlbookproject.org/wp-content/uploads/2013/12/logo1-e1558107709531.png" },
-  { name: "Fort Bend County Libraries", src: "https://www.fortbendlibraries.gov/themes/custom/website_theme/logo.svg" },
-  { name: "Hack Foundation" },
-  { name: "Kiwanis International", src: "/imgs/kiwanis.png" },
-];
-
 
 async function ProjectHub() {
   const [projects, entries] = await Promise.all([
@@ -59,7 +44,8 @@ async function ProjectHub() {
     club.projects.add(entry.projectId);
     clubs.set(entry.team.id, club);
   }
-  const active = projects?.filter(p => p.status === "Active") ?? null;
+  // Projects clubs can join today come first.
+  const active = projects?.filter(p => p.status === "Active").sort((a, b) => Number(b.signUpOpen) - Number(a.signUpOpen)) ?? null;
   // Featured row: up to three Active projects, one per learning center, so each spot has its own story and photo.
   const seenCenters = new Set<string>();
   const featured = (active ?? []).filter(p => {
@@ -116,6 +102,14 @@ async function ProjectHub() {
   </>;
 }
 
+const SignUpLink = ({ href }: { href: string }) => <a className="is-sign-up" href={href}>Fundraise with your club</a>;
+
+/** Goes straight to the form when one project is open, or to the list to pick from. */
+async function SignUpButton() {
+  const open = (await projectsData().catch(() => [])).filter(p => p.signUpOpen);
+  return <SignUpLink href={open.length === 1 ? `/projects/${open[0].slug}#register` : "/projects"} />;
+}
+
 export default function Home() {
   return <main className="oh">
     <section className="oh-hero">
@@ -125,23 +119,19 @@ export default function Home() {
       <div className="oh-copy">
         <h1>We break barriers <em>in education</em></h1>
         <p>We find what keeps students at a learning center from learning. Then we build a fix, rally advocacy clubs to fund it, and bring it to the center.</p>
-        <div className="oh-actions"><a className="is-projects" href="#projects">Projects</a><Link className="is-teams" href="/teams">Teams</Link><Link className="is-holiday" href="/holiday-service-challenge-2026">Holiday Service Challenge 2026</Link></div>
+        <div className="oh-actions"><Suspense fallback={<SignUpLink href="/projects" />}><SignUpButton /></Suspense><a className="is-projects" href="#projects">Projects</a><Link className="is-teams" href="/teams">Teams</Link><Link className="is-holiday" href="/holiday-service-challenge-2026">Holiday Service Challenge 2026</Link></div>
       </div>
       <div className="oh-places oh-places-right">{PLACES.slice(2).map(p => <div key={p.country} className="oh-place">
         <CountryBadge country={p.country} image={p.image} color={p.color} tilt={p.tilt} />
       </div>)}</div>
-      <ul className="oh-logos" aria-label="Partners">{LOGOS.map(l => <li key={l.name}>
-        {l.src ? <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={l.src} alt={l.name} loading="lazy" decoding="async" />
-        </> : <span>{l.name}</span>}
-      </li>)}</ul>
+      <PartnerLogos />
     </section>
 
     <HowItWorks />
 
     <section className="oh-impact" aria-label="Impact">
-      <dl>{IMPACT.map(m => <div key={m.label}><dt>{m.label}</dt><dd>{m.value}</dd></div>)}</dl>
+      <ImpactStrip />
+      <p className="oh-nonprofit">Run by students. {NONPROFIT_LINE}</p>
     </section>
 
     <Suspense fallback={<section className="oh-block oh-gallery" id="projects"><header className="oh-heading"><h2>Projects</h2></header><p role="status">Loading projects and club totals…</p></section>}><ProjectHub /></Suspense>

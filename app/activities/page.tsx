@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getActivities, getPeopleByIds, getProjectLinks, formatShortDate, type Activity } from "@/lib/activities";
-import { HOLIDAY_CHALLENGE_2026 as HOLIDAY } from "@/lib/campaigns/holiday-service-challenge-2026";
 import { partnersNamed } from "@/lib/partners";
 import type { Org } from "@omelora/sunrise/org-link";
 import { ActivitiesBoard, type BoardListing } from "./activities-board";
@@ -51,8 +50,6 @@ export default async function ActivitiesPage() {
   ]);
   const initialsById = new Map(people.map((p) => [p.id, p.initials]));
 
-  const today = new Date().toISOString().slice(0, 10);
-  const holidayActive = today >= HOLIDAY.startDate && today <= HOLIDAY.endDate;
   const submitUrl = process.env.OPPORTUNITY_FORM_URL?.trim() || null;
 
   return (
@@ -64,12 +61,9 @@ export default async function ActivitiesPage() {
 
         <ActivitiesBoard listings={joinable.map((a) => toListing(a, initialsById, projects, linkPartners))} />
 
-        {holidayActive && (
-          <p className="act-holiday">
-            <span>School club?</span> Join the{" "}
-            <Link href={HOLIDAY.path}>{HOLIDAY.name}</Link> and raise money for education projects in Nigeria and Uganda.
-          </p>
-        )}
+        <p className="act-holiday">
+          <span>In a school club?</span> <Link href="/projects">Sign up your club</Link> to fundraise for an education project.
+        </p>
 
         {submitUrl && (
           <section className="act-submit" aria-labelledby="act-submit-title">

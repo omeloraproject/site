@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useRef, useState, type KeyboardEvent } from "react";
 
 const STEPS = [
-  { title: "Learn", img: "/imgs/how-mobilize.jpg", alt: "Omelora chapter members together at school", text: "We find what blocks learning." },
+  { title: "Learn", img: "/imgs/how-mobilize.jpg", alt: "Omelora chapter members together at school", text: "We ask learning centers what their students need." },
   // Previous Solve photo, kept to switch back: img "/imgs/how-equip.jpg", alt "Volunteers running a supply drive table".
-  { title: "Solve", img: "/imgs/how-solve-unicef.jpg", alt: "UNICEF club members at a fundraising table", text: "We build a fix clubs can fund." },
-  { title: "Deliver", img: "/imgs/how-support.jpg", alt: "Children at a partner learning center", text: "We bring the fix to the center." },
+  { title: "Solve", img: "/imgs/how-solve-unicef.jpg", alt: "UNICEF club members at a fundraising table", text: "We plan a project, and clubs raise the money." },
+  { title: "Deliver", img: "/imgs/how-support.jpg", alt: "Children at a partner learning center", text: "We bring it to the center and show you the results." },
 ];
 
 const WHY = [

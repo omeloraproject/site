@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Field, FieldRow, FormAlert, HelperAction, Lookup, SubmitArea } from "@omelora/sunrise/forms";
 import type { ClubOption } from "@/lib/fundraise";
+import { EnterCode } from "./EnterCode";
 
 type Errors = Partial<Record<"club" | "clubName" | "clubLocation" | "name" | "email", string>>;
 
 const TAKEN = "That club is already in. Ask its captain to send you an invite.";
 
-/** The sign-up form on a project page. Fundraise emails them a link that finishes it. */
+/** The sign-up form on a project page. Fundraise emails them a code that finishes it. */
 export function ClubSignUp({ projectId, club, signInUrl }: {
   projectId: string;
   /** From their club's own link, so there's no club to pick. */
@@ -24,8 +25,8 @@ export function ClubSignUp({ projectId, club, signInUrl }: {
   const [alert, setAlert] = useState("");
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState("");
+  const [next, setNext] = useState("");
   const form = useRef<HTMLFormElement>(null);
-  const done = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (picked || query.trim().length < 2) return;
@@ -44,7 +45,10 @@ export function ClubSignUp({ projectId, club, signInUrl }: {
     return () => { clearTimeout(wait); stop.abort(); };
   }, [query, picked]);
 
-  useEffect(() => { if (sentTo) done.current?.focus(); }, [sentTo]);
+  function back() {
+    setSentTo("");
+    requestAnimationFrame(() => form.current?.querySelector<HTMLInputElement>("[name=email]")?.focus());
+  }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -70,11 +74,11 @@ export function ClubSignUp({ projectId, club, signInUrl }: {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...data, projectId, ...(club ? { code: club.code } : picked ? { teamId: picked.id } : {}) }),
       });
-      const answer = (await res.json().catch(() => ({}))) as { error?: string };
-      if (res.ok) setSentTo(data.email);
-      else setAlert(answer.error ?? "We couldn't send your link. Try again in a minute.");
+      const answer = (await res.json().catch(() => ({}))) as { error?: string; next?: string };
+      if (res.ok) { setNext(answer.next ?? ""); setSentTo(data.email); }
+      else setAlert(answer.error ?? "We couldn't send your code. Try again in a minute.");
     } catch {
-      setAlert("We couldn't send your link. Check your internet and try again.");
+      setAlert("We couldn't send your code. Check your internet and try again.");
     }
     setBusy(false);
   }
@@ -88,21 +92,13 @@ export function ClubSignUp({ projectId, club, signInUrl }: {
     );
   }
 
-  if (sentTo) {
-    return (
-      <div className="ps-done">
-        <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden><circle cx="32" cy="32" r="32" fill="#e8f5ff" /><path d="M18 23h28v19H18zM18 24l14 11 14-11" fill="none" stroke="#0a6fd1" strokeWidth="3" strokeLinejoin="round" /></svg>
-        <h2 className="srf-title" ref={done} tabIndex={-1}>Check your email</h2>
-        <p className="srf-lede">We sent a link to <strong>{sentTo}</strong>. Open it to finish signing up. Don&apos;t see it? Check your spam.</p>
-        <HelperAction onClick={() => setSentTo("")}>Use a different email</HelperAction>
-      </div>
-    );
-  }
-
   const status = picked || query.trim().length < 2 ? "" : lookup === "failed" ? "We can't load the list right now. Add your club instead." : lookup === "done" && !options.length ? "No clubs match. Add yours below." : "";
 
+  // The form stays on the page, hidden, so going back keeps every answer.
   return (
-    <form ref={form} onSubmit={submit} noValidate>
+    <>
+    {sentTo && <EnterCode email={sentTo} next={next} onBack={back} />}
+    <form ref={form} onSubmit={submit} noValidate hidden={!!sentTo}>
       <h2 className="srf-title">{club ? `Sign up ${club.name}` : "Sign up your club"}</h2>
       <p className="srf-lede">One leader signs up. It takes a minute, and you don&apos;t need an idea yet.</p>
 
@@ -140,8 +136,9 @@ export function ClubSignUp({ projectId, club, signInUrl }: {
       <div className="ps-trap" aria-hidden><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
 
       {alert && <FormAlert>{alert}</FormAlert>}
-      <SubmitArea label="Join this project" busyLabel="Sending your link…" busy={busy} caption="Free to join. We'll email you a link to finish." />
+      <SubmitArea label="Join this project" busyLabel="Sending your code…" busy={busy} caption="Free to join. We'll email you a code to finish." />
       <p className="ps-signin">Already signed up? <a href={signInUrl}>Sign in</a></p>
     </form>
+    </>
   );
 }

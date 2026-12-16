@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -5,9 +6,12 @@ import { ProjectFeature, type Stat } from "@omelora/sunrise/forms";
 import { OrgIcon } from "@omelora/sunrise/org-link";
 import { Scene } from "@omelora/sunrise/scene";
 import "@omelora/sunrise/forms.css";
-import { getProjectBySlug, type ProjectPage as Project } from "@/lib/projects";
+import { getProjectBySlug, getPublicProjects, type ProjectPage as Project } from "@/lib/projects";
 import { getTeamsForProject } from "@/lib/teams";
 import { clubFromCode, FUNDRAISE_URL } from "@/lib/fundraise";
+import { NONPROFIT_LINE, SPONSOR } from "@/lib/sponsor";
+import { ImpactStrip } from "@/components/impact-strip";
+import { PartnerLogos } from "@/components/partner-logos";
 import { formatUsd } from "@/lib/format";
 import { readableLocation, teamOrg } from "@/lib/orgs";
 import { HOLIDAY_CHALLENGE_2026 } from "@/lib/campaigns/holiday-service-challenge-2026";
@@ -32,6 +36,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       }
     : { title: "Project not found | Omelora" };
 }
+
+/** Students at work. The same photos as the homepage. */
+const STUDENTS = [
+  { src: "/imgs/how-mobilize.jpg", alt: "Omelora chapter members together at school", caption: "Chapter members at their school", focus: "50% 40%" },
+  { src: "/imgs/unicef-fundraiser-1.png", alt: "Three Columbia UNICEF members at their fall fundraiser table", caption: "Columbia UNICEF's fall fundraiser", focus: "50% 45%" },
+  { src: "/imgs/how-equip.jpg", alt: "Volunteers running a supply drive table", caption: "Volunteers at a drive in Houston", focus: "50% 40%" },
+  { src: "/imgs/nigeria.jpg", alt: "Children in Nigeria holding up their new books", caption: "New books in Nigeria", focus: "50% 50%" },
+];
 
 const CONTACT_EMAIL = HOLIDAY_CHALLENGE_2026.contactEmail;
 
@@ -59,9 +71,9 @@ function Closed({ project, campaign }: { project: Project; campaign?: { name: st
   if (campaign?.open) {
     return (
       <div className="ps-done">
-        <h2 className="srf-title">Sign up your club</h2>
-        <p className="srf-lede">This project is part of the {campaign.name}. Clubs sign up there.</p>
-        <Link className="srf-button" href={`${campaign.path}#register`}>Go to the challenge</Link>
+        <h2 className="srf-title">Sign-ups are closed</h2>
+        <p className="srf-lede">This project is part of the <Link href={campaign.path}>{campaign.name}</Link>. Your club can still join another project.</p>
+        <Link className="srf-button" href="/projects">See projects to join</Link>
       </div>
     );
   }
@@ -80,7 +92,11 @@ export default async function ProjectPage({ params, searchParams }: Props) {
   if (!project) notFound();
   if (project.slug !== slug) permanentRedirect(`/projects/${project.slug}${code ? `?club=${encodeURIComponent(code)}` : ""}`);
 
-  const [teams, club] = await Promise.all([getTeamsForProject(project.id), project.signUpOpen ? clubFromCode(code) : null]);
+  const [teams, club, all] = await Promise.all([
+    getTeamsForProject(project.id), project.signUpOpen ? clubFromCode(code) : null, getPublicProjects().catch(() => []),
+  ]);
+  // Finished projects at the same center show people that what they raise gets there.
+  const before = all.filter((p) => p.id !== project.id && p.status === "Completed" && p.center && p.center.id === project.center?.id);
   const found = CAMPAIGNS.find((c) => c.projects.some((p) => p.projectId === project.id));
   const campaign = found && { ...found, open: new Date() <= new Date(`${found.endDate}T23:59:59-05:00`) };
   const [lead, ...rest] = storyParagraphs([project.cardSummary, project.summary, project.description]);
@@ -88,6 +104,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
   const stats: Stat[] = [
     ...(project.goal > 0 ? [{ label: "Our goal together", value: formatUsd(project.goal) }] : []),
     ...(project.clubTarget > 0 ? [{ label: "We're looking for", value: `${project.clubTarget} clubs` }] : []),
+    ...(project.goal > 0 && project.clubTarget > 0 ? [{ label: "Each club raises about", value: formatUsd(Math.ceil(project.goal / project.clubTarget)) }] : []),
     ...(project.dates ? [{ label: "When clubs fundraise", value: project.dates }] : []),
   ];
 
@@ -107,6 +124,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
             />
             <section className="srf-card ps-card" id="register" aria-label="Sign up">
               {project.signUpOpen ? <ClubSignUp projectId={project.id} club={club} signInUrl={`${FUNDRAISE_URL}/signin`} /> : <Closed project={project} campaign={campaign} />}
+              <p className="ps-trust">Run by students. Fiscally sponsored by {SPONSOR.knownAs}, a 501(c)(3) nonprofit.</p>
             </section>
           </div>
 
@@ -124,6 +142,41 @@ export default async function ProjectPage({ params, searchParams }: Props) {
       </Scene>
 
       <div className="ps-more">
+        <section className="ps-section" aria-labelledby="who-heading">
+          <h2 id="who-heading">Who we are</h2>
+          <p>Omelora is run by students. We find what keeps kids at a learning center from learning. Then clubs like yours raise the money to fix it, and we bring it to the center.</p>
+          <ul className="ps-photos">
+            {STUDENTS.map((p) => (
+              <li key={p.src}>
+                <figure>
+                  <div><Image src={p.src} alt={p.alt} fill sizes="(max-width: 860px) 50vw, 260px" style={{ objectPosition: p.focus }} /></div>
+                  <figcaption>{p.caption}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+          <div className="ps-impact"><ImpactStrip /></div>
+          <PartnerLogos />
+          <p className="ps-nonprofit">{NONPROFIT_LINE}</p>
+        </section>
+
+        {before.length > 0 && (
+          <section className="ps-section" aria-labelledby="before-heading">
+            <h2 id="before-heading">What clubs already did here</h2>
+            <ul className="ps-clubs">
+              {before.map((p) => (
+                <li key={p.id}>
+                  <Link className="ps-row" href={`/projects/${p.slug}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {p.imageUrl && <img className="ps-row-photo" src={p.imageUrl} alt="" loading="lazy" />}
+                    <span className="ps-row-main"><strong>{p.name}</strong>{p.cardSummary && <small>{p.cardSummary}</small>}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {project.impactReport && Number.isNaN(Number(project.impactReport)) && (
           <section className="ps-section" aria-labelledby="impact-heading">
             <h2 id="impact-heading">What it did</h2>

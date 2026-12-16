@@ -162,3 +162,14 @@
   .hsg .hsg-stepcard .hsc-form .hsc-btn { width: 100%; }
 }
 
+/* Two projects side by side, each with its clubs */
+.hsg-cards.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hsg-card-clubs { padding: .8rem; border-top: 1px solid #eef0f3; }
+.hsg-card-clubs h4 { font-size: .88rem; font-weight: 700; color: #111; }
+.hsg-card-clubs ul { list-style: none; display: grid; gap: .5rem; margin-top: .5rem; }
+.hsg .hsg-card-clubs p { padding: .3rem 0 0; }
+@media (max-width: 860px) {
+  .hsg-cards.is-two { grid-template-columns: minmax(0, 1fr); }
+  .hsg-cards.is-two .hsg-card { display: block; }
+  .hsg-cards.is-two .hsg-photo { height: auto; aspect-ratio: 16 / 9; }
+}

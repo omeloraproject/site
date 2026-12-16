@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { FUNDRAISE_URL } from "@/lib/fundraise";
 
-/** POST /projects/sign-up  Hands the form to Fundraise, which checks it and emails the club a link to finish. */
+/** POST /projects/sign-up  Hands the form to Fundraise, which checks it and emails the club a code to finish. */
 export async function POST(request: Request) {
   const body = await request.text();
   if (body.length > 4000) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
@@ -11,6 +11,6 @@ export async function POST(request: Request) {
     });
     return NextResponse.json(await res.json(), { status: res.status });
   } catch {
-    return NextResponse.json({ error: "We couldn't send your link. Try again in a minute." }, { status: 502 });
+    return NextResponse.json({ error: "We couldn't send your code. Try again in a minute." }, { status: 502 });
   }
 }

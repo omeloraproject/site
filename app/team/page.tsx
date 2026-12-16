@@ -12,12 +12,13 @@ export const metadata: Metadata = {
   description: "Meet the youth leaders who run Omelora's programs, chapters and partnerships.",
 };
 
-const getCachedTeam = unstable_cache(() => getTeam().catch((err) => (console.error("[team]", err), [])), ["team-page"], {
+// Errors are caught outside the cache, so one failed read doesn't leave the page empty for five minutes.
+const getCachedTeam = unstable_cache(getTeam, ["team-page-v2"], {
   revalidate: 300,
 });
 
 export default async function TeamPage() {
-  const team = await getCachedTeam();
+  const team = await getCachedTeam().catch((err) => (console.error("[team]", err), []));
   return (
     <>
       <PageHero title="Leadership" lead="Omelora is youth-led from the top. Meet the leaders behind our programs." />

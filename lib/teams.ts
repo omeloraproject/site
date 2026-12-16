@@ -1,13 +1,10 @@
 import {
   countsTowardTotals,
-  createRecord,
-  escapeFormulaString,
   extractRecordIdFromSlug,
   fetchAllDonations,
   getRecord,
   listAllRecords,
   slugifySegment,
-  updateRecord,
   type Donation,
 } from "@/lib/airtable";
 import { FUNDRAISE_URL } from "@/lib/fundraise";
@@ -241,111 +238,24 @@ export async function getTeamBySlug(slug: string): Promise<TeamPage | null> {
   return { ...toTeam(record), current: withProject.filter(open), previous: withProject.filter((p) => !open(p)) };
 }
 
-export type CampaignSignup = {
-  /** Campaigns option on the Teams record. */
-  campaign: string;
-  clubName: string;
-  leaderEmail: string;
-  /** Projects every registered club supports, from fixed campaign config. */
-  projectIds: string[];
-  targetDate: string;
-};
-
-const sameName = (a: string | undefined, b: string) => (a ?? "").trim().toLowerCase() === b.trim().toLowerCase();
-
 /**
- * Register a club for a campaign. Safe to repeat: each run finds what already exists and adds only what is missing,
- * so a retry after a partial failure finishes the job.
- *
- * - Matches an existing Team by name. A new name creates a Team as Pending Approval, like the normal signup.
- * - When the email matches the Team's organizer (or the Team has none), new project links are Active.
- *   They only go public once the Team is Approved.
- * - When a different email registers an existing club name, the Team and its organizer stay as they are and the
- *   new links are saved as Pending Approval, so staff can confirm before anything shows publicly.
- * Organizer Email never leaves the server.
+ * Clubs signed up for each project, by name. Public facts only.
+ * Includes clubs still Pending Approval, so a club shows as soon as it's in. `slug` is set only for Approved teams,
+ * since only those have a public page.
  */
-export async function registerCampaignTeam(input: CampaignSignup): Promise<void> {
-  const name = input.clubName.trim();
-  const email = input.leaderEmail.trim().toLowerCase();
-
-  const candidates = await listAllRecords<TeamFields>("Teams", {
-    filterByFormula: `LOWER(TRIM({Team Name}))='${escapeFormulaString(name.toLowerCase())}'`,
-  });
-  const matches = candidates.filter((t) => sameName(t.fields["Team Name"], name) && t.fields.Status !== "Rejected");
-  let team = matches.find((t) => (t.fields["Organizer Email"] ?? "").trim().toLowerCase() === email) ?? matches[0] ?? null;
-
-  if (!team) {
-    const people = await listAllRecords<{ Email?: string }>("People", {
-      filterByFormula: `LOWER({Email})='${escapeFormulaString(email)}'`,
-    }).catch(() => []);
-    const created = await createRecord(
-      "Teams",
-      {
-        "Team Name": name,
-        Status: "Pending Approval",
-        "Organizer Email": email,
-        Campaigns: [input.campaign],
-        ...(people[0] ? { "Linked Person": [people[0].id] } : {}),
-      } satisfies TeamFields,
-      { typecast: true }
-    );
-    team = created;
-  }
-
-  const organizer = (team.fields["Organizer Email"] ?? "").trim().toLowerCase();
-  const trusted = !organizer || organizer === email;
-
-  const updates: TeamFields = {};
-  if (!team.fields.Slug) updates.Slug = buildTeamSlug(name, team.id);
-  if (!organizer) updates["Organizer Email"] = email;
-  const campaigns = team.fields.Campaigns ?? [];
-  if (!campaigns.includes(input.campaign)) updates.Campaigns = [...campaigns, input.campaign];
-  // A club imported from outreach research is a hidden "Prospect". Registering makes it a real Team awaiting approval,
-  // so it shows on the campaign roster like any new club.
-  if (team.fields.Status === "Prospect") {
-    updates.Status = "Pending Approval";
-    updates["Relationship Status"] = "Registered";
-  }
-  if (Object.keys(updates).length) await updateRecord("Teams", team.id, updates);
-
-  // The Team record was just read, so its link list includes links from any earlier, partly failed attempt.
-  const teamId = team.id;
-  const linkIds = team.fields["Linked Team Projects"] ?? [];
-  const links = linkIds.length
-    ? await listAllRecords<TeamProjectFields>("Team Fundraisers", { filterByFormula: `OR(${linkIds.map((id) => `RECORD_ID()='${id}'`).join(",")})` })
-    : [];
-  const linked = new Set(
-    links.filter((l) => (l.fields["Linked Team"] ?? []).includes(teamId)).flatMap((l) => l.fields["Linked Project"] ?? [])
-  );
-
-  for (const projectId of input.projectIds) {
-    if (linked.has(projectId)) continue;
-    await createRecord(
-      "Team Fundraisers",
-      {
-        Name: name,
-        "Linked Team": [team.id],
-        "Linked Project": [projectId],
-        "Start Date": new Date().toISOString().slice(0, 10),
-        "Target Date": input.targetDate,
-        Status: trusted ? "Active" : "Pending Approval",
-      } satisfies TeamProjectFields,
-      { typecast: true }
-    );
-  }
-}
-
-/**
- * Teams registered for a campaign, by name. Public facts only.
- * Includes clubs still Pending Approval so a club shows as soon as it registers; Rejected teams never show.
- * `slug` is set only for Approved teams, since only those have a public team page.
- */
-export async function getCampaignTeams(campaign: string): Promise<{ id: string; name: string; slug: string | null; logoUrl: string | null }[]> {
-  const rows = await listAllRecords<TeamFields>("Teams", {
-    filterByFormula: `AND(OR({Status}='Approved', {Status}='Pending Approval'), FIND('${escapeFormulaString(campaign)}', ARRAYJOIN({Campaigns}, '|')))`,
-  });
-  return rows
-    .filter((r) => (r.fields.Campaigns ?? []).includes(campaign))
-    .map((r) => { const t = toTeam(r); return { id: t.id, name: t.name, logoUrl: t.logoUrl, slug: r.fields.Status === "Approved" ? t.slug : null }; })
-    .sort((a, b) => a.name.localeCompare(b.name));
+export async function getClubsByProject(projectIds: string[]): Promise<Record<string, { id: string; name: string; slug: string | null; logoUrl: string | null }[]>> {
+  const [rows, links] = await Promise.all([
+    listAllRecords<TeamFields>("Teams", { filterByFormula: "OR({Status}='Approved', {Status}='Pending Approval')" }),
+    listAllRecords<TeamProjectFields>("Team Fundraisers"),
+  ]);
+  const teams = new Map(rows.map((t) => [t.id, { ...toTeam(t), approved: t.fields.Status === "Approved" }]));
+  return Object.fromEntries(projectIds.map((projectId) => {
+    const ids = links
+      .filter((l) => l.fields["Linked Project"]?.[0] === projectId && ["Active", "Completed"].includes(l.fields.Status?.trim() || "Active"))
+      .flatMap((l) => l.fields["Linked Team"]?.[0] ?? []);
+    const clubs = [...new Set(ids)].flatMap((id) => teams.get(id) ?? [])
+      .map(({ id, name, slug, logoUrl, approved }) => ({ id, name, slug: approved ? slug : null, logoUrl }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return [projectId, clubs];
+  }));
 }
