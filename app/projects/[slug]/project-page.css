@@ -28,8 +28,13 @@
 .ps .srf-helper, .ps .srf-error, .ps .srf-submit .srf-caption, .ps-signin { font-size: 14px; }
 .ps .srf-button { min-height: 50px; font-size: 16px; }
 .ps-signin { margin-top: 10px; text-align: center; color: var(--sr-form-caption); }
-.ps .ps-signin { font-size: 13px; }
-.ps .ps-signin a { font-weight: 500; }
+.ps .ps-signin { margin-top: 14px; padding-top: 12px; border-top: 1px solid #eef0f3; font-size: 14px; text-align: center; }
+.ps .ps-signin a { font-weight: 600; }
+/* Jumping to the form from the homepage shouldn't tuck the heading under the navbar. */
+#register { scroll-margin-top: 92px; }
+.ps-byline { margin: 14px 2px 0; font: 400 14px/1.5 var(--sr-font-text); color: #555; }
+.ps-byline strong { color: #222; font-weight: 600; }
+.ps-code-sent { color: #157347; font-weight: 500; }
 .ps-trust { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e8eaee; text-align: center; font: 400 13px/1.5 var(--sr-font-text); color: #555; }
 .ps-code .srf-input { text-align: center; font: 700 26px/1 var(--sr-font-ui); letter-spacing: .3em; height: 60px; }
 .ps-code-back { display: flex; justify-content: center; margin-top: 12px; }

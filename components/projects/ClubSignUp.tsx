@@ -27,6 +27,7 @@ export function ClubSignUp({ projectId, club, signInUrl }: {
   const [sentTo, setSentTo] = useState("");
   const [next, setNext] = useState("");
   const form = useRef<HTMLFormElement>(null);
+  const payload = useRef<Record<string, unknown> | null>(null);
 
   useEffect(() => {
     if (picked || query.trim().length < 2) return;
@@ -67,20 +68,28 @@ export function ClubSignUp({ projectId, club, signInUrl }: {
       requestAnimationFrame(() => form.current?.querySelector<HTMLElement>("[aria-invalid]")?.focus());
       return;
     }
+    payload.current = { ...data, projectId, ...(club ? { code: club.code } : picked ? { teamId: picked.id } : {}) };
+    await send(payload.current);
+  }
+
+  async function send(body: Record<string, unknown>): Promise<boolean> {
     setBusy(true);
     try {
       const res = await fetch("/projects/sign-up", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, projectId, ...(club ? { code: club.code } : picked ? { teamId: picked.id } : {}) }),
+        body: JSON.stringify(body),
       });
       const answer = (await res.json().catch(() => ({}))) as { error?: string; next?: string };
-      if (res.ok) { setNext(answer.next ?? ""); setSentTo(data.email); }
-      else setAlert(answer.error ?? "We couldn't send your code. Try again in a minute.");
+      if (res.ok) { setNext(answer.next ?? ""); setSentTo(String(body.email ?? "")); return true; }
+      setAlert(answer.error ?? "We couldn't send your code. Try again in a minute.");
+      return false;
     } catch {
       setAlert("We couldn't send your code. Check your internet and try again.");
+      return false;
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   if (club?.taken) {
@@ -97,7 +106,7 @@ export function ClubSignUp({ projectId, club, signInUrl }: {
   // The form stays on the page, hidden, so going back keeps every answer.
   return (
     <>
-    {sentTo && <EnterCode email={sentTo} next={next} onBack={back} />}
+    {sentTo && <EnterCode email={sentTo} next={next} onBack={back} onResend={() => (payload.current ? send(payload.current) : Promise.resolve(false))} />}
     <form ref={form} onSubmit={submit} noValidate hidden={!!sentTo}>
       <h2 className="srf-title">{club ? `Sign up ${club.name}` : "Sign up your club"}</h2>
       <p className="srf-lede">One leader signs up. It takes a minute, and you don&apos;t need an idea yet.</p>

@@ -240,21 +240,20 @@ export async function getTeamBySlug(slug: string): Promise<TeamPage | null> {
 
 /**
  * Clubs signed up for each project, by name. Public facts only.
- * Includes clubs still Pending Approval, so a club shows as soon as it's in. `slug` is set only for Approved teams,
- * since only those have a public page.
+ * Only Approved clubs show, so nothing a human hasn't OK'd goes public.
  */
 export async function getClubsByProject(projectIds: string[]): Promise<Record<string, { id: string; name: string; slug: string | null; logoUrl: string | null }[]>> {
   const [rows, links] = await Promise.all([
-    listAllRecords<TeamFields>("Teams", { filterByFormula: "OR({Status}='Approved', {Status}='Pending Approval')" }),
+    listAllRecords<TeamFields>("Teams", { filterByFormula: "{Status}='Approved'" }),
     listAllRecords<TeamProjectFields>("Team Fundraisers"),
   ]);
-  const teams = new Map(rows.map((t) => [t.id, { ...toTeam(t), approved: t.fields.Status === "Approved" }]));
+  const teams = new Map(rows.map((t) => [t.id, toTeam(t)]));
   return Object.fromEntries(projectIds.map((projectId) => {
     const ids = links
       .filter((l) => l.fields["Linked Project"]?.[0] === projectId && ["Active", "Completed"].includes(l.fields.Status?.trim() || "Active"))
       .flatMap((l) => l.fields["Linked Team"]?.[0] ?? []);
     const clubs = [...new Set(ids)].flatMap((id) => teams.get(id) ?? [])
-      .map(({ id, name, slug, logoUrl, approved }) => ({ id, name, slug: approved ? slug : null, logoUrl }))
+      .map(({ id, name, slug, logoUrl }) => ({ id, name, slug, logoUrl }))
       .sort((a, b) => a.name.localeCompare(b.name));
     return [projectId, clubs];
   }));

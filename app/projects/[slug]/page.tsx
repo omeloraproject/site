@@ -122,6 +122,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
               image={project.photos[0] ? { src: project.photos[0].src, alt: "" } : null}
               stats={stats}
             />
+            <p className="ps-byline">By <strong>Omelora</strong>, a student-run 501(c)(3) nonprofit removing barriers to education.</p>
             <section className="srf-card ps-card" id="register" aria-label="Sign up">
               {project.signUpOpen ? <ClubSignUp projectId={project.id} club={club} signInUrl={`${FUNDRAISE_URL}/signin`} /> : <Closed project={project} campaign={campaign} />}
               <p className="ps-trust">Run by students. Fiscally sponsored by {SPONSOR.knownAs}, a 501(c)(3) nonprofit.</p>

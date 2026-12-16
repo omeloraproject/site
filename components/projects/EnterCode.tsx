@@ -4,8 +4,9 @@ import { useState } from "react";
 import { Field, FormAlert, HelperAction, SubmitArea } from "@omelora/sunrise/forms";
 
 /** The box for the 6-digit code from the sign-up email. Goes ahead by itself once all six are typed. */
-export function EnterCode({ email, next, onBack }: { email: string; next: string; onBack: () => void }) {
+export function EnterCode({ email, next, onBack, onResend }: { email: string; next: string; onBack: () => void; onResend?: () => Promise<boolean> }) {
   const [code, setCode] = useState("");
+  const [resent, setResent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -46,7 +47,10 @@ export function EnterCode({ email, next, onBack }: { email: string; next: string
       </Field>
       {error && <FormAlert>{error}</FormAlert>}
       <SubmitArea label="Finish signing up" busyLabel="Adding your club…" busy={busy} />
-      <div className="ps-code-back"><HelperAction onClick={onBack}>Change your email or answers</HelperAction></div>
+      <div className="ps-code-back">
+        {onResend ? (resent ? <span className="ps-code-sent">Sent. Use the newest code.</span> : <HelperAction onClick={async () => { if (await onResend()) setResent(true); }}>Send a new code</HelperAction>) : null}
+        <HelperAction onClick={onBack}>Change your email or answers</HelperAction>
+      </div>
     </form>
   );
 }

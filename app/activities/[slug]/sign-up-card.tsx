@@ -7,7 +7,7 @@ import { avatarColor } from "@/lib/avatar";
 
 const APPLY_URL = "https://form.fillout.com/t/2VfsyEfiduus";
 
-type Person = { id: string; email: string | null; displayName: string; initials: string };
+type Person = { email: string };
 type Step =
   | { kind: "email" }
   | { kind: "looking" }
@@ -50,9 +50,9 @@ export function SignUpCard({ activityId, status, slotsFilled, slotsTotal, recent
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim() }),
       });
-      const data = (await res.json()) as { found?: boolean; person?: Person; error?: string };
+      const data = (await res.json()) as { found?: boolean; error?: string };
       if (!res.ok) throw new Error(data.error || "We couldn't look up that email.");
-      setStep(data.found && data.person ? { kind: "confirm", person: data.person } : { kind: "not_found" });
+      setStep(data.found ? { kind: "confirm", person: { email: email.trim() } } : { kind: "not_found" });
     } catch (err) {
       setStep({ kind: "email" });
       setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
@@ -107,10 +107,10 @@ export function SignUpCard({ activityId, status, slotsFilled, slotsTotal, recent
         <>
           <p className="act-side-q"><strong>Is this you?</strong></p>
           <div className="act-me">
-            <span className={`act-dot ${avatarColor(person.id)}`} aria-hidden>{person.initials}</span>
+            <span className={`act-dot ${avatarColor(person.email)}`} aria-hidden>{person.email[0].toUpperCase()}</span>
             <div style={{ minWidth: 0 }}>
-              <strong>{person.displayName}</strong>
-              <small>{person.email}</small>
+              <strong>{person.email}</strong>
+              <small>We found your volunteer profile.</small>
             </div>
           </div>
           <button type="button" className="act-btn" onClick={() => confirm(person)} disabled={step.kind === "signing"}>
