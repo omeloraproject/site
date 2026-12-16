@@ -7,7 +7,8 @@ import {
   slugifySegment,
   type Donation,
 } from "@/lib/airtable";
-import { parseItemLines, remainingFor, type SupplyForCart } from "@/lib/projectCart";
+import type { Org } from "@omelora/sunrise/org-link";
+import { partnerOrg, type PartnerFields } from "@/lib/orgs";
 
 type Thumb = { url: string; width?: number; height?: number };
 type Attachment = { id?: string; url: string; width?: number; height?: number; thumbnails?: { large?: Thumb; full?: Thumb } };
@@ -28,8 +29,13 @@ type ProjectFields = {
   Summary?: string;
   "Linked Activities"?: string[];
   "Impact Report"?: string;
-  /** The project's goal in dollars. */
   "Fundraising Goal"?: number;
+  /** How many clubs the project hopes for. */
+  "Club Target"?: number;
+  "Campaign Start"?: string;
+  "Campaign End"?: string;
+  /** Checked while clubs can sign up from the project page. */
+  "Registration Open"?: boolean;
 };
 
 type ActivityFields = {
@@ -42,40 +48,7 @@ type ActivityFields = {
 
 const ACTIVITIES_URL = process.env.NEXT_PUBLIC_ACTIVITIES_URL ?? "/activities";
 
-type SupplyFields = {
-  "Supply Name"?: string;
-  Project?: string[];
-  Image?: Attachment[];
-  Description?: string;
-  "Quantity Needed"?: number;
-  "Unit Cost"?: number;
-  "Delivery Cost"?: number;
-  "Sponsorship Price"?: number;
-  "Quantity Sourced In-Kind"?: number;
-  "Quantity Delivered"?: number;
-  Status?: string;
-};
-
-type PartnerFields = { Name?: string; Location?: string; Description?: string };
-
-export type ProjectItem = SupplyForCart & {
-  description: string | null;
-  imageUrl: string | null;
-  funded: number;
-  remaining: number;
-  /** Staff-set Supplies status, such as Ordered or Delivered. */
-  supplyStatus: string | null;
-  delivered: number;
-};
-
-/**
- * Fulfillment stage, from what staff record in Airtable:
- * 0 Fundraising, 1 Purchasing (an item is Ordered), 2 Delivering (an item is
- * Delivered or has a delivered quantity), 3 Completed (project status).
- */
-export type FulfillmentStage = 0 | 1 | 2 | 3;
-
-export type Supporter = { id: string; name: string; summary: string; date: string; amount: number };
+export type Supporter = { id: string; name: string; date: string; amount: number };
 
 export type RelatedActivity = { id: string; title: string; track: string | null; where: string | null; url: string };
 
@@ -90,18 +63,22 @@ export type ProjectPage = {
   summary: string | null;
   description: string | null;
   imageUrl: string | null;
+  /** The partner center, ready to link. */
+  center: Org | null;
   centerName: string | null;
   centerLocation: string | null;
   centerDescription: string | null;
   impactReport: string | null;
   country: string | null;
   status: string | null;
-  /** Total cost of the items still needed after in-kind gifts. 0 when there are no priced items. */
+  /** Fundraising Goal in dollars. 0 when blank. */
   goal: number;
-  stage: FulfillmentStage;
-  items: ProjectItem[];
-  itemsNeeded: number;
-  itemsFunded: number;
+  /** 0 when blank. */
+  clubTarget: number;
+  /** "Jan 1 to Feb 28", or null without both dates. */
+  dates: string | null;
+  /** Clubs can sign up on the project page. */
+  signUpOpen: boolean;
   amountRaised: number;
   supporters: Supporter[];
   supporterCount: number;
@@ -137,12 +114,6 @@ export function buildProjectSlug(name: string, id: string): string {
   return part ? `${part}-${id}` : id;
 }
 
-/** Price a donor pays per item: Sponsorship Price, else unit plus delivery cost. */
-function itemPrice(fields: SupplyFields): number {
-  const sponsorship = num(fields["Sponsorship Price"]);
-  return sponsorship > 0 ? sponsorship : num(fields["Unit Cost"]) + num(fields["Delivery Cost"]);
-}
-
 function firstName(name: string) {
   return name === "Anonymous" ? "Anonymous" : name.split(/\s+/)[0] || "Someone";
 }
@@ -152,55 +123,14 @@ function verifiedForProject(donations: Donation[], projectId: string) {
   return donations.filter((d) => d.projectId === projectId && countsTowardTotals(d.status));
 }
 
-type SupplyRecord = { id: string; fields: SupplyFields };
-/** The Supplies table is gone from Airtable, so projects have no items to buy. Reading it would break every project page. */
-const NO_SUPPLIES: SupplyRecord[] = [];
-
-/** Items for one project, with verified funded counts. Works on already-loaded records. */
-function buildItems(projectId: string, supplies: SupplyRecord[], donations: Donation[]) {
-  const verified = verifiedForProject(donations, projectId);
-  const funded = new Map<string, number>();
-  for (const donation of verified) {
-    for (const [id, quantity] of parseItemLines(donation.items)) funded.set(id, (funded.get(id) ?? 0) + quantity);
-  }
-  const items: ProjectItem[] = supplies
-    .filter((record) => (record.fields.Project ?? []).includes(projectId) && record.fields.Status?.toLowerCase() !== "hidden")
-    .map((record) => {
-      const f = record.fields;
-      const supply: SupplyForCart = {
-        id: record.id,
-        name: f["Supply Name"]?.trim() || "Item",
-        price: itemPrice(f),
-        quantityNeeded: num(f["Quantity Needed"]),
-        quantitySourcedInKind: num(f["Quantity Sourced In-Kind"]),
-      };
-      const fundedCount = funded.get(record.id) ?? 0;
-      return {
-        ...supply,
-        description: f.Description?.trim() || null,
-        imageUrl: image(f.Image),
-        funded: fundedCount,
-        remaining: remainingFor(supply, fundedCount),
-        supplyStatus: f.Status?.trim() || null,
-        delivered: num(f["Quantity Delivered"]),
-      };
-    });
-  return { items, donations: verified };
+/** "Jan 1 to Feb 28" from two Airtable dates. */
+function dateRange(start?: string, end?: string): string | null {
+  if (!start || !end) return null;
+  const day = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  return `${day(start)} to ${day(end)}`;
 }
 
-export async function getProjectSupplies(projectId: string): Promise<{ items: ProjectItem[]; donations: Donation[] }> {
-  return buildItems(projectId, NO_SUPPLIES, await fetchAllDonations());
-}
-
-const itemsNeeded = (items: ProjectItem[]) => items.reduce((sum, item) => sum + Math.max(0, item.quantityNeeded - item.quantitySourcedInKind), 0);
-const itemsFunded = (items: ProjectItem[]) => items.reduce((sum, item) => sum + Math.min(item.funded, item.quantityNeeded), 0);
-
-function stageFor(status: string | null, items: ProjectItem[]): FulfillmentStage {
-  if (status === "Completed") return 3;
-  if (items.some((item) => item.delivered > 0 || item.supplyStatus === "Delivered")) return 2;
-  if (items.some((item) => item.supplyStatus === "Ordered")) return 1;
-  return 0;
-}
+const goalFor = (fields: ProjectFields) => (num(fields["Fundraising Goal"]) > 0 ? num(fields["Fundraising Goal"]) : 0);
 
 /** Country from a partner Location like "Nsukka, Enugu, Nigeria". US places written "Bronx, NY" count as United States. */
 export function countryFromLocation(location: string | null | undefined): string | null {
@@ -221,9 +151,9 @@ export async function getProjectBySlug(slug: string): Promise<ProjectPage | null
   const f = record.fields;
   const centerId = f["Linked Center"]?.[0];
   const activityIds = f["Linked Activities"] ?? [];
-  const [center, { items, donations }, activityRecords] = await Promise.all([
+  const [center, allDonations, activityRecords] = await Promise.all([
     centerId ? getRecord<PartnerFields>("Partners", centerId) : Promise.resolve(null),
-    getProjectSupplies(id),
+    fetchAllDonations(),
     activityIds.length
       ? listAllRecords<ActivityFields>("Activities", {
           filterByFormula: `OR(${activityIds.slice(0, 50).map((a) => `RECORD_ID()='${a}'`).join(",")})`,
@@ -245,7 +175,7 @@ export async function getProjectBySlug(slug: string): Promise<ProjectPage | null
       };
     });
   const name = f["Project Name"]?.trim() || "Project";
-  const nameById = new Map(items.map((item) => [item.id, item.name]));
+  const donations = verifiedForProject(allDonations, id);
   const status = f.Status?.trim() || null;
   const centerLocation = center?.fields.Location?.trim() || null;
 
@@ -258,17 +188,17 @@ export async function getProjectBySlug(slug: string): Promise<ProjectPage | null
     summary: f["Project Summary"]?.trim() || null,
     description: f["Project Description"]?.trim() || null,
     imageUrl: image(f.Thumbnail),
+    center: center ? partnerOrg(center.id, center.fields) : null,
     centerName: center?.fields.Name?.trim() || null,
     centerLocation,
     centerDescription: center?.fields.Description?.trim() || null,
     impactReport: f["Impact Report"]?.trim() || null,
     country: countryFromLocation(centerLocation),
     status,
-    goal: num(f["Fundraising Goal"]),
-    stage: stageFor(status, items),
-    items,
-    itemsNeeded: itemsNeeded(items),
-    itemsFunded: itemsFunded(items),
+    goal: goalFor(f),
+    clubTarget: num(f["Club Target"]),
+    dates: dateRange(f["Campaign Start"], f["Campaign End"]),
+    signUpOpen: f["Registration Open"] === true && status !== "Completed",
     amountRaised: donations.reduce((sum, d) => sum + d.value, 0),
     supporterCount: donations.length,
     activities,
@@ -276,7 +206,6 @@ export async function getProjectBySlug(slug: string): Promise<ProjectPage | null
       amount: d.value,
       id: d.id,
       name: firstName(d.donorName),
-      summary: [...parseItemLines(d.items)].map(([sid, q]) => `${q} × ${nameById.get(sid) ?? "item"}`).join(", ") || "a gift",
       date: d.donationDate,
     })),
   };
@@ -289,15 +218,16 @@ export type ProjectSummary = {
   name: string;
   summary: string | null;
   imageUrl: string | null;
-  itemsFunded: number;
-  itemsNeeded: number;
   status: string | null;
+  /** The partner center, ready to link. */
+  center: Org | null;
   centerName: string | null;
   centerLocation: string | null;
   country: string | null;
   amountRaised: number;
   goal: number;
-  stage: FulfillmentStage;
+  /** Clubs can sign up on the project page. */
+  signUpOpen: boolean;
   /** Homepage card title: Card title, else the project name. */
   cardTitle: string;
   /** Homepage card text from the Summary field. */
@@ -315,13 +245,14 @@ async function loadSharedData() {
     fetchAllDonations(),
     listAllRecords<PartnerFields>("Partners"),
   ]);
-  return { supplies: NO_SUPPLIES, donations, partners: new Map(partners.map((p) => [p.id, p.fields])) };
+  return { donations, partners: new Map(partners.map((p) => [p.id, p.fields])) };
 }
 
 function toSummary(record: ProjectRecord, data: Awaited<ReturnType<typeof loadSharedData>>): ProjectSummary {
-  const { items, donations } = buildItems(record.id, data.supplies, data.donations);
+  const donations = verifiedForProject(data.donations, record.id);
   const name = record.fields["Project Name"]?.trim() || "Project";
-  const center = data.partners.get(record.fields["Linked Center"]?.[0] ?? "");
+  const centerId = record.fields["Linked Center"]?.[0] ?? "";
+  const center = data.partners.get(centerId);
   const centerLocation = center?.Location?.trim() || null;
   return {
     id: record.id,
@@ -329,15 +260,14 @@ function toSummary(record: ProjectRecord, data: Awaited<ReturnType<typeof loadSh
     name,
     summary: record.fields["Project Summary"]?.trim() || null,
     imageUrl: image(record.fields.Thumbnail),
-    itemsFunded: itemsFunded(items),
-    itemsNeeded: itemsNeeded(items),
     status: record.fields.Status?.trim() || null,
+    center: center ? partnerOrg(centerId, center) : null,
     centerName: center?.Name?.trim() || null,
     centerLocation,
     country: countryFromLocation(centerLocation),
     amountRaised: donations.reduce((sum, d) => sum + d.value, 0),
-    goal: num(record.fields["Fundraising Goal"]),
-    stage: stageFor(record.fields.Status?.trim() || null, items),
+    goal: goalFor(record.fields),
+    signUpOpen: record.fields["Registration Open"] === true && record.fields.Status?.trim() !== "Completed",
     cardTitle: record.fields["Card title"]?.trim() || name,
     cardSummary: record.fields.Summary?.trim() || null,
   };

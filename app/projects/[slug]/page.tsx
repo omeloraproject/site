@@ -1,19 +1,23 @@
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
-import { getPersonBySlug } from "@/lib/airtable";
-import { getProjectBySlug } from "@/lib/projects";
-import { getCreditableTeamProject, getTeamsForProject } from "@/lib/teams";
+import { ProjectFeature, type Stat } from "@omelora/sunrise/forms";
+import { OrgIcon } from "@omelora/sunrise/org-link";
+import { Scene } from "@omelora/sunrise/scene";
+import "@omelora/sunrise/forms.css";
+import { getProjectBySlug, type ProjectPage as Project } from "@/lib/projects";
+import { getTeamsForProject } from "@/lib/teams";
+import { clubFromCode, FUNDRAISE_URL } from "@/lib/fundraise";
 import { formatUsd } from "@/lib/format";
+import { readableLocation, teamOrg } from "@/lib/orgs";
 import { HOLIDAY_CHALLENGE_2026 } from "@/lib/campaigns/holiday-service-challenge-2026";
-import { ProjectDonate } from "@/components/projects/ProjectDonate";
+import { ClubSignUp } from "@/components/projects/ClubSignUp";
 import { ProjectGallery } from "@/components/projects/ProjectGallery";
-import { TeamAvatar } from "@/components/teams/TeamAvatar";
 import "./project-page.css";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ v?: string; team?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ club?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -28,17 +32,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : { title: "Project not found | Omelora" };
 }
 
-/** Campaigns a project belongs to. Each campaign config lists its projects. */
-const CAMPAIGNS = [HOLIDAY_CHALLENGE_2026].map((c) => ({ name: c.name, path: c.path, projects: c.projects }));
+const CONTACT_EMAIL = HOLIDAY_CHALLENGE_2026.contactEmail;
 
-/** "Country: Uganda District: Budaka …" reads as "Budaka, Uganda". Other locations stay as written. */
-function readableLocation(location: string | null): string | null {
-  if (!location) return null;
-  const field = (key: string) => location.match(new RegExp(`${key}:\\s*(.+?)(?=\\s+[A-Z][\\w-]*:|$)`))?.[1]?.trim();
-  const country = field("Country");
-  if (!country) return location;
-  return [field("District"), country].filter(Boolean).join(", ");
-}
+/** Campaigns a project belongs to. Each campaign config lists its projects. */
+const CAMPAIGNS = [HOLIDAY_CHALLENGE_2026].map((c) => ({ name: c.name, path: c.path, endDate: c.endDate, projects: c.projects }));
 
 /** Story paragraphs without repeats: a line that already appears inside another is dropped. */
 function storyParagraphs(parts: (string | null)[]): string[] {
@@ -47,115 +44,146 @@ function storyParagraphs(parts: (string | null)[]): string[] {
   return clean.filter((p, i) => !clean.some((other, j) => j !== i && norm(other).includes(norm(p)) && (norm(other) !== norm(p) || j < i)));
 }
 
+/** The right-hand card when clubs can't sign up here. */
+function Closed({ project, campaign }: { project: Project; campaign?: { name: string; path: string; open: boolean } }) {
+  if (project.status === "Completed") {
+    return (
+      <div className="ps-done">
+        <h2 className="srf-title">We did it!</h2>
+        <p className="srf-lede">This project is finished. Thank you to everyone who helped.</p>
+        <Link href="/projects">See projects that need clubs</Link>
+      </div>
+    );
+  }
+  if (campaign?.open) {
+    return (
+      <div className="ps-done">
+        <h2 className="srf-title">Sign up your club</h2>
+        <p className="srf-lede">This project is part of the {campaign.name}. Clubs sign up there.</p>
+        <Link className="srf-button" href={`${campaign.path}#register`}>Go to the challenge</Link>
+      </div>
+    );
+  }
+  return (
+    <div className="ps-done">
+      <h2 className="srf-title">Sign-ups aren&apos;t open</h2>
+      <p className="srf-lede">Want to help with this project? Email us and we&apos;ll tell you how.</p>
+      <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(project.name)}`}>{CONTACT_EMAIL}</a>
+    </div>
+  );
+}
+
 export default async function ProjectPage({ params, searchParams }: Props) {
-  const [{ slug }, { v, team }] = await Promise.all([params, searchParams]);
+  const [{ slug }, { club: code }] = await Promise.all([params, searchParams]);
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
-  if (project.slug !== slug) {
-    const query = new URLSearchParams({ ...(v ? { v } : {}), ...(team ? { team } : {}) }).toString();
-    permanentRedirect(`/projects/${project.slug}${query ? `?${query}` : ""}`);
-  }
+  if (project.slug !== slug) permanentRedirect(`/projects/${project.slug}${code ? `?club=${encodeURIComponent(code)}` : ""}`);
 
-  // ?v=<volunteer slug> credits a volunteer. ?team=<Team Projects id> credits a Team.
-  const [volunteer, teamCredit, teams] = await Promise.all([
-    v ? getPersonBySlug(v).catch(() => null) : null,
-    team ? getCreditableTeamProject(team, project.id) : null,
-    getTeamsForProject(project.id),
-  ]);
-  const completed = project.status === "Completed";
-  const place = [project.centerName, readableLocation(project.centerLocation)].filter(Boolean).join(" · ");
-  const campaign = CAMPAIGNS.find((c) => c.projects.some((p) => p.projectId === project.id));
-  const designation = campaign?.projects.find((p) => p.projectId === project.id)?.designation ?? null;
-  const supportingName = teamCredit ? teamCredit.teamName : volunteer ? `${volunteer.firstName || volunteer.displayName}'s drive` : null;
-  const story = storyParagraphs([project.cardSummary, project.summary, project.description]);
+  const [teams, club] = await Promise.all([getTeamsForProject(project.id), project.signUpOpen ? clubFromCode(code) : null]);
+  const found = CAMPAIGNS.find((c) => c.projects.some((p) => p.projectId === project.id));
+  const campaign = found && { ...found, open: new Date() <= new Date(`${found.endDate}T23:59:59-05:00`) };
+  const [lead, ...rest] = storyParagraphs([project.cardSummary, project.summary, project.description]);
+  const percent = project.goal > 0 ? Math.min(100, Math.round((project.amountRaised / project.goal) * 100)) : 0;
+  const stats: Stat[] = [
+    ...(project.goal > 0 ? [{ label: "Our goal together", value: formatUsd(project.goal) }] : []),
+    ...(project.clubTarget > 0 ? [{ label: "We're looking for", value: `${project.clubTarget} clubs` }] : []),
+    ...(project.dates ? [{ label: "When clubs fundraise", value: project.dates }] : []),
+  ];
 
   return (
-    <main className="pp">
-      <header className="pp-head">
-        <h1 className="page-title">{project.name}</h1>
-        {place && <p className="pp-place">{place}</p>}
-        {campaign && (
-          <p className="pp-campaign">
-            <Link href={campaign.path}>Part of the {campaign.name} →</Link>
-          </p>
+    <main className="ps">
+      <Scene>
+        <div className="srf-page">
+          <div className="ps-top">
+            <ProjectFeature
+              heading="h1"
+              title={project.name}
+              place={[project.centerName, readableLocation(project.centerLocation)].filter(Boolean).join(" · ") || null}
+              description={lead}
+              more={rest.join("\n\n") || null}
+              image={project.photos[0] ? { src: project.photos[0].src, alt: "" } : null}
+              stats={stats}
+            />
+            <section className="srf-card ps-card" id="register" aria-label="Sign up">
+              {project.signUpOpen ? <ClubSignUp projectId={project.id} club={club} signInUrl={`${FUNDRAISE_URL}/signin`} /> : <Closed project={project} campaign={campaign} />}
+            </section>
+          </div>
+
+          {project.signUpOpen && (
+            <section className="srf-card ps-card ps-next" aria-labelledby="next-heading">
+              <h2 id="next-heading">What happens next</h2>
+              <ol className="ps-steps">
+                <li><h3>Plan it with us</h3><p>Book a short call. We&apos;ll help you pick an idea and a date.</p></li>
+                <li><h3>Hold your fundraiser</h3><p>You get a page to share and a poster to print.</p></li>
+                <li><h3>Send in what you raised</h3><p>Then we&apos;ll show you what it paid for.</p></li>
+              </ol>
+            </section>
+          )}
+        </div>
+      </Scene>
+
+      <div className="ps-more">
+        {project.impactReport && Number.isNaN(Number(project.impactReport)) && (
+          <section className="ps-section" aria-labelledby="impact-heading">
+            <h2 id="impact-heading">What it did</h2>
+            <p>{project.impactReport}</p>
+          </section>
         )}
-      </header>
 
-      <ProjectGallery photos={project.photos} title={project.name} />
-
-      {(story.length > 0 || project.centerDescription || project.impactReport) && (
-        <section className="pp-section pp-story" aria-label="About this project">
-          {story.map((p, i) => <p key={i}>{p}</p>)}
-          {project.centerDescription && <p className="pp-muted">{project.centerDescription}</p>}
-          {project.impactReport && (
+        <section className="ps-section" id="teams" aria-labelledby="teams-heading">
+          <h2 id="teams-heading">Clubs on this project</h2>
+          {project.amountRaised > 0 && (
             <>
-              <h2 className="pp-h3">Impact report</h2>
-              <p>{project.impactReport}</p>
+              <p className="ps-raised"><strong>{formatUsd(project.amountRaised)}</strong> raised{project.goal > 0 && ` of ${formatUsd(project.goal)}`}</p>
+              {project.goal > 0 && (
+                <div className="ps-bar" role="progressbar" aria-label="Money raised" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: `${percent}%` }} /></div>
+              )}
             </>
           )}
+          {teams.length > 0 ? (
+            <ul className="ps-clubs">
+              {teams.map((p) => (
+                <li key={p.id}>
+                  <a className="ps-row" href={p.giveUrl ?? `/teams/${p.team.slug}`}>
+                    <OrgIcon {...teamOrg(p.team)} size={40} />
+                    <span className="ps-row-main"><strong>{p.team.name}</strong>{p.giveUrl && <small>See their fundraiser</small>}</span>
+                    {p.raised > 0 && <span className="ps-row-side">{formatUsd(p.raised)}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="ps-muted">{project.signUpOpen ? <>No clubs yet. <a href="#register">Sign up yours</a> and be the first!</> : "No clubs are listed for this project."}</p>
+          )}
         </section>
-      )}
 
-      <ProjectDonate
-        projectId={project.id}
-        projectSlug={project.slug}
-        items={project.items}
-        volunteerSlug={volunteer ? v ?? null : null}
-        teamProjectId={teamCredit?.id ?? null}
-        supportingName={supportingName}
-        designation={designation}
-        itemsFunded={project.itemsFunded}
-        itemsNeeded={project.itemsNeeded}
-        amountRaised={project.amountRaised}
-        goal={project.goal}
-        completed={completed}
-        supporterCount={project.supporterCount}
-        supporters={project.supporters}
-      />
-
-      {/* Project updates: shown once Airtable stores dated updates. Fulfillment stages are not turned into dated events. */}
-
-      <section className="pp-section" aria-labelledby="teams-heading">
-        <h2 id="teams-heading" className="pp-h2">Teams</h2>
-        {teams.length > 0 ? (
-          <ul className="pp-rows">
-            {teams.map((p) => (
-              <li key={p.id}>
-                <Link href={`/teams/${p.team.slug}`} className="pp-row">
-                  <TeamAvatar id={p.team.id} name={p.team.name} logoUrl={p.team.logoUrl} size="sm" />
-                  <span className="pp-row-main">
-                    <strong>{p.team.name}</strong>
-                    {(p.team.organizationName || p.team.location) && <span className="pp-muted">{p.team.organizationName || p.team.location}</span>}
-                  </span>
-                  {p.raised > 0 && <span className="pp-row-side">{formatUsd(p.raised)} raised</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="pp-muted">{completed ? "No teams supported this project." : "No teams yet."}</p>
+        {project.photos.length > 1 && (
+          <section className="ps-section" aria-labelledby="photos-heading">
+            <h2 id="photos-heading">Photos</h2>
+            <ProjectGallery photos={project.photos} title={project.name} />
+          </section>
         )}
-        {!completed && <p className="pp-link"><Link href={`/teams/new?project=${project.id}`}>Start a team for this project →</Link></p>}
-      </section>
 
-      {project.activities.length > 0 && (
-        <section className="pp-section" aria-labelledby="volunteer-heading">
-          <h2 id="volunteer-heading" className="pp-h2">Volunteer</h2>
-          <ul className="pp-rows">
-            {project.activities.map((activity) => (
-              <li key={activity.id}>
-                <a href={activity.url} className="pp-row">
-                  <span className="pp-row-main">
-                    <strong>{activity.title}</strong>
-                    <span className="pp-muted">{[activity.track, activity.where].filter(Boolean).join(" · ") || "Volunteer activity"}</span>
-                  </span>
-                  <span className="pp-row-side" aria-hidden>→</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+        {project.activities.length > 0 && (
+          <section className="ps-section" aria-labelledby="volunteer-heading">
+            <h2 id="volunteer-heading">Other ways to help</h2>
+            <ul className="ps-clubs">
+              {project.activities.map((activity) => (
+                <li key={activity.id}>
+                  <a href={activity.url} className="ps-row">
+                    <span className="ps-row-main"><strong>{activity.title}</strong><small>{[activity.track, activity.where].filter(Boolean).join(" · ") || "Volunteer activity"}</small></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section className="ps-section" id="contact" aria-labelledby="contact-heading">
+          <h2 id="contact-heading">Questions?</h2>
+          <p>Email <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(project.name)}`}>{CONTACT_EMAIL}</a>.</p>
         </section>
-      )}
+      </div>
     </main>
   );
 }

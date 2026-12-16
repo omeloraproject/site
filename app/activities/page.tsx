@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getActivities, getPeopleByIds, getProjectLinks, formatShortDate, type Activity } from "@/lib/activities";
 import { HOLIDAY_CHALLENGE_2026 as HOLIDAY } from "@/lib/campaigns/holiday-service-challenge-2026";
+import { partnersNamed } from "@/lib/partners";
+import type { Org } from "@omelora/sunrise/org-link";
 import { ActivitiesBoard, type BoardListing } from "./activities-board";
 import "./activities.css";
 
@@ -13,7 +15,7 @@ export const metadata: Metadata = {
   description: "Explore volunteer opportunities from Omelora and other organizations. Browse from home or in person.",
 };
 
-function toListing(a: Activity, initialsById: Map<string, string>, projects: Record<string, { name: string; slug: string }>): BoardListing {
+function toListing(a: Activity, initialsById: Map<string, string>, projects: Record<string, { name: string; slug: string }>, linkPartners: (text: string | null) => Org[]): BoardListing {
   return {
     id: a.id,
     href: `/activities/${a.slug}`,
@@ -21,6 +23,7 @@ function toListing(a: Activity, initialsById: Map<string, string>, projects: Rec
     title: a.title,
     host: a.host,
     partners: a.partners,
+    partnerOrgs: linkPartners(a.partners),
     format: a.format,
     location: a.format === "In person" ? a.location : null,
     commitment: a.commitment,
@@ -41,9 +44,10 @@ export default async function ActivitiesPage() {
   const activities = await getActivities().catch((err) => (console.error("[activities]", err), [] as Activity[]));
   // The board only shows what people can join. Full and closed activities keep their detail pages.
   const joinable = activities.filter((a) => a.status === "open");
-  const [people, projects] = await Promise.all([
+  const [people, projects, linkPartners] = await Promise.all([
     getPeopleByIds(joinable.flatMap((a) => a.signUpIds.slice(0, 5))).catch(() => []),
     getProjectLinks().catch(() => ({})),
+    partnersNamed(joinable.map((a) => a.partners)),
   ]);
   const initialsById = new Map(people.map((p) => [p.id, p.initials]));
 
@@ -58,7 +62,7 @@ export default async function ActivitiesPage() {
           <h1>Volunteer Activities</h1>
         </header>
 
-        <ActivitiesBoard listings={joinable.map((a) => toListing(a, initialsById, projects))} />
+        <ActivitiesBoard listings={joinable.map((a) => toListing(a, initialsById, projects, linkPartners))} />
 
         {holidayActive && (
           <p className="act-holiday">

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { LuCheck, LuSearch } from "react-icons/lu";
+import type { Org } from "@omelora/sunrise/org-link";
+import { OrgLink } from "@/components/org-link";
 import { avatarColor } from "@/lib/avatar";
 
 export type BoardListing = {
@@ -11,6 +13,7 @@ export type BoardListing = {
   title: string;
   host: string;
   partners: string | null;
+  partnerOrgs: Org[];
   format: "From home" | "In person" | null;
   location: string | null;
   commitment: "One-time" | "Recurring" | null;
@@ -37,7 +40,6 @@ function Filter({ label, pressed, onClick }: { label: string; pressed: boolean; 
 
 function Row({ l }: { l: BoardListing }) {
   const meta = [
-    l.partners,
     l.format === "In person" && l.location ? `In person, ${l.location}` : l.format,
     l.commitment,
     l.hours > 0 ? `${l.hours} ${l.hours === 1 ? "hour" : "hours"}` : null,
@@ -48,6 +50,7 @@ function Row({ l }: { l: BoardListing }) {
       <div className="act-row-main">
         <h3>{l.title}</h3>
         <p className="act-meta">
+          {l.partnerOrgs.map((org) => <span key={org.id}><OrgLink org={org} /></span>)}
           {meta.map((m) => <span key={m}>{m}</span>)}
         </p>
         {l.supports.length > 0 && (

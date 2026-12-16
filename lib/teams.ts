@@ -8,10 +8,10 @@ import {
   listAllRecords,
   slugifySegment,
   updateRecord,
-  uploadAttachment,
   type Donation,
 } from "@/lib/airtable";
-import { getPublicProjectsByIds, PUBLIC_STATUSES, type ProjectSummary } from "@/lib/projects";
+import { FUNDRAISE_URL } from "@/lib/fundraise";
+import { getPublicProjectsByIds, type ProjectSummary } from "@/lib/projects";
 
 /*
  * Teams are groups that fundraise for Projects. Airtable holds:
@@ -48,6 +48,9 @@ type TeamFields = {
 
 type TeamProjectFields = {
   Name?: string;
+  /** The club's giving page on fundraise.omelora.org/give/… Set by Fundraise. */
+  Slug?: string;
+  "Givebutter Code"?: string;
   "Linked Team"?: string[];
   "Linked Project"?: string[];
   "Fundraising Goal"?: number;
@@ -85,6 +88,8 @@ export type TeamParticipation = {
   targetDate: string | null;
   raised: number;
   donationCount: number;
+  /** Where to give to this club, once its page is up. */
+  giveUrl: string | null;
 };
 
 const image = (a?: Attachment[]) => a?.[0]?.thumbnails?.large?.url || a?.[0]?.url || null;
@@ -113,7 +118,7 @@ function toTeam(record: { id: string; fields: TeamFields }): TeamPublic {
   };
 }
 
-/** Teams and Team Projects may not exist in every base yet. Missing tables read as empty. */
+/** Teams and Team Fundraisers may not exist in every base yet. Missing tables read as empty. */
 async function safeList<T>(table: string, formula?: string) {
   try {
     return await listAllRecords<T>(table, formula ? { filterByFormula: formula } : undefined);
@@ -162,8 +167,17 @@ export async function getPublicParticipations(): Promise<TeamParticipation[]> {
       targetDate: text(link.fields["Target Date"]),
       raised: t?.raised ?? 0,
       donationCount: t?.count ?? 0,
+      giveUrl: link.fields.Slug && link.fields["Givebutter Code"] ? `${FUNDRAISE_URL}/give/${encodeURIComponent(link.fields.Slug)}` : null,
     }];
   });
+}
+
+/** One Approved team's name, page and logo. Null when missing or not approved. */
+export async function getTeamRef(id: string): Promise<{ id: string; name: string; slug: string; logoUrl: string | null } | null> {
+  const record = await getRecord<TeamFields>("Teams", id);
+  if (!record || record.fields.Status !== "Approved") return null;
+  const { name, slug, logoUrl } = toTeam(record);
+  return { id, name, slug, logoUrl };
 }
 
 /** Approved Teams supporting a Project, most raised first. */
@@ -225,96 +239,6 @@ export async function getTeamBySlug(slug: string): Promise<TeamPage | null> {
   });
   const open = (p: (typeof withProject)[number]) => p.status === "Active" && p.project.status !== "Completed";
   return { ...toTeam(record), current: withProject.filter(open), previous: withProject.filter((p) => !open(p)) };
-}
-
-/**
- * A Team Projects row that may receive credit for a gift to this Project:
- * the Team is Approved, the row is Active and it links to the same Project.
- */
-export async function getCreditableTeamProject(teamProjectId: string, projectId: string): Promise<{ id: string; teamName: string } | null> {
-  if (!/^rec[a-zA-Z0-9]+$/.test(teamProjectId)) return null;
-  try {
-    const link = await getRecord<TeamProjectFields>("Team Fundraisers", teamProjectId);
-    if (!link || (link.fields.Status?.trim() || "Active") !== "Active") return null;
-    if (!(link.fields["Linked Project"] ?? []).includes(projectId)) return null;
-    const teamId = link.fields["Linked Team"]?.[0];
-    const team = teamId ? await getRecord<TeamFields>("Teams", teamId) : null;
-    if (!team || team.fields.Status !== "Approved") return null;
-    return { id: link.id, teamName: text(team.fields["Team Name"]) ?? "Team" };
-  } catch {
-    return null;
-  }
-}
-
-export type NewTeam = {
-  name: string;
-  description: string;
-  organizationType: string;
-  organizationName: string;
-  city: string;
-  country: string;
-  projectId: string;
-  goal: number;
-  targetDate: string | null;
-  why: string;
-  organizerName: string;
-  organizerEmail: string;
-  logo: { contentType: string; base64: string; filename: string } | null;
-};
-
-/** Is this a public Project that Teams can support? Completed projects are closed to new Teams. */
-export async function isOpenProject(projectId: string): Promise<boolean> {
-  const record = await getRecord<{ Status?: string }>("Projects", projectId);
-  const status = record?.fields.Status?.trim() ?? "";
-  return PUBLIC_STATUSES.includes(status) && status !== "Completed";
-}
-
-/** Save a new Team as Pending Approval, linked to its Project. Staff publish it in Airtable. */
-export async function createTeam(input: NewTeam): Promise<{ teamId: string }> {
-  // Link the organizer to their People record when the email matches one.
-  const people = await listAllRecords<{ Email?: string }>("People", {
-    filterByFormula: `LOWER({Email})='${escapeFormulaString(input.organizerEmail)}'`,
-  }).catch(() => []);
-
-  const team = await createRecord(
-    "Teams",
-    {
-      "Team Name": input.name,
-      Status: "Pending Approval",
-      Description: input.description,
-      "Organization Type": input.organizationType || undefined,
-      "Organization Name": input.organizationName || undefined,
-      Location: [input.city, input.country].filter(Boolean).join(", ") || undefined,
-      Organizer: input.organizerName,
-      "Organizer Email": input.organizerEmail,
-      ...(people[0] ? { "Linked Person": [people[0].id] } : {}),
-    } satisfies TeamFields,
-    { typecast: true }
-  );
-  await updateRecord("Teams", team.id, { Slug: buildTeamSlug(input.name, team.id) });
-
-  await createRecord(
-    "Team Fundraisers",
-    {
-      Name: input.name,
-      "Linked Team": [team.id],
-      "Linked Project": [input.projectId],
-      "Fundraising Goal": input.goal,
-      "Start Date": new Date().toISOString().slice(0, 10),
-      ...(input.targetDate ? { "Target Date": input.targetDate } : {}),
-      Status: "Active",
-      "Why We're Supporting": input.why || undefined,
-    } satisfies TeamProjectFields,
-    { typecast: true }
-  );
-
-  if (input.logo) {
-    // A failed logo upload should not lose the Team.
-    await uploadAttachment(team.id, "Logo", input.logo).catch((error) =>
-      console.warn("[teams] logo upload failed:", error instanceof Error ? error.message : error)
-    );
-  }
-  return { teamId: team.id };
 }
 
 export type CampaignSignup = {
@@ -416,12 +340,12 @@ export async function registerCampaignTeam(input: CampaignSignup): Promise<void>
  * Includes clubs still Pending Approval so a club shows as soon as it registers; Rejected teams never show.
  * `slug` is set only for Approved teams, since only those have a public team page.
  */
-export async function getCampaignTeams(campaign: string): Promise<{ name: string; slug: string | null }[]> {
+export async function getCampaignTeams(campaign: string): Promise<{ id: string; name: string; slug: string | null; logoUrl: string | null }[]> {
   const rows = await listAllRecords<TeamFields>("Teams", {
     filterByFormula: `AND(OR({Status}='Approved', {Status}='Pending Approval'), FIND('${escapeFormulaString(campaign)}', ARRAYJOIN({Campaigns}, '|')))`,
   });
   return rows
     .filter((r) => (r.fields.Campaigns ?? []).includes(campaign))
-    .map((r) => { const t = toTeam(r); return { name: t.name, slug: r.fields.Status === "Approved" ? t.slug : null }; })
+    .map((r) => { const t = toTeam(r); return { id: t.id, name: t.name, logoUrl: t.logoUrl, slug: r.fields.Status === "Approved" ? t.slug : null }; })
     .sort((a, b) => a.name.localeCompare(b.name));
 }

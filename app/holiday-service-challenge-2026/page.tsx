@@ -3,11 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { unstable_cache } from "next/cache";
 import { getPublicProjectsByIds } from "@/lib/projects";
-import { buildTeamSlug, getCampaignTeams } from "@/lib/teams";
+import { getCampaignTeams, getTeamRef } from "@/lib/teams";
+import { teamOrg } from "@/lib/orgs";
+import { OrgLink } from "@/components/org-link";
 import { HOLIDAY_CHALLENGE_2026 as C } from "@/lib/campaigns/holiday-service-challenge-2026";
 import { RegisterForm } from "./register-form";
-import { GuideNav, type GuideLink } from "./guide-nav";
-import "./guide.css";
+import { TableOfContents, type TocLink } from "@omelora/sunrise/table-of-contents";
+import "@/components/guide/guide.css";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/holiday-service-challenge-2026" },
@@ -19,14 +21,16 @@ export const revalidate = 300;
 
 const getProjects = unstable_cache(
   () => getPublicProjectsByIds(C.projects.flatMap((p) => (p.projectId ? [p.projectId] : []))).catch(() => []),
-  ["holiday-2026-projects-v2"],
+  ["holiday-2026-projects-v3"],
   { revalidate: 300 },
 );
 
 // Teams with this campaign in their Campaigns field, Approved or Pending Approval.
-const getRoster = unstable_cache(() => getCampaignTeams(C.airtableCampaign).catch(() => []), ["holiday-2026-roster-v4"], { revalidate: 300, tags: [C.rosterTag] });
+const getRoster = unstable_cache(() => getCampaignTeams(C.airtableCampaign).catch(() => []), ["holiday-2026-roster-v5"], { revalidate: 300, tags: [C.rosterTag] });
 
-const SECTIONS: GuideLink[] = [
+const getPartnerTeam = unstable_cache(() => getTeamRef(C.partnerTeam.id).catch(() => null), ["holiday-2026-partner-team-v1"], { revalidate: 300 });
+
+const SECTIONS: TocLink[] = [
   { id: "overview", label: "Overview" },
   { id: "register", label: "Register your club" },
   { id: "teams", label: "Participating teams" },
@@ -39,7 +43,7 @@ const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD",
 const range = (min: number, max: number) => (min === max ? usd.format(min) : `${usd.format(min)}–${usd.format(max)}`);
 
 export default async function HolidayServiceChallenge() {
-  const [records, roster] = await Promise.all([getProjects(), getRoster()]);
+  const [records, roster, partnerTeam] = await Promise.all([getProjects(), getRoster(), getPartnerTeam()]);
   const byId = new Map(records.map((r) => [r.id, r]));
   const totalMin = C.budget.reduce((s, b) => s + b.min, 0);
   const totalMax = C.budget.reduce((s, b) => s + b.max, 0);
@@ -48,19 +52,17 @@ export default async function HolidayServiceChallenge() {
 
   return (
     <main className="hsg">
-      <aside className="hsg-outline" aria-label="On this page">
-        <GuideNav links={SECTIONS} variant="sidebar" />
-      </aside>
+      <TableOfContents className="hsg-outline" links={SECTIONS} variant="sidebar" offset={140} />
 
       <div className="hsg-panel">
         <article className="hsg-main">
           <header className="hsg-section" id="overview">
             <h1>Holiday Service Challenge 2026</h1>
             <p className="hsg-dates">{C.datesLabel}</p>
-            <GuideNav links={SECTIONS} variant="mobile" />
+            <TableOfContents links={SECTIONS} variant="mobile" offset={140} />
             <p className="hsg-lead">
               Omelora and{" "}
-              <Link href={`/teams/${buildTeamSlug(C.partnerTeam.label, C.partnerTeam.id)}`}>{C.partnerTeam.label}</Link>{" "}
+              <OrgLink org={partnerTeam ? teamOrg(partnerTeam) : { id: C.partnerTeam.id, name: C.partnerTeam.label }} />{" "}
               are challenging student clubs to raise {usd.format(C.goal)} for
               three projects in Nigeria and Uganda.
             </p>
@@ -127,7 +129,7 @@ export default async function HolidayServiceChallenge() {
             <h2 id="teams-heading">Participating teams</h2>
             {roster.length > 0 ? (
               <ul className="hsg-roster">
-                {roster.map((t) => <li key={t.slug ?? t.name}>{t.slug ? <Link href={`/teams/${t.slug}`}>{t.name}</Link> : t.name}</li>)}
+                {roster.map((t) => <li key={t.id}><OrgLink org={teamOrg(t)} /></li>)}
               </ul>
             ) : (
               <p className="hsg-muted">No clubs yet. <a href="#register">Register yours</a> to be the first.</p>
@@ -153,6 +155,7 @@ export default async function HolidayServiceChallenge() {
                     {href ? <Link href={href} tabIndex={-1} aria-hidden="true">{photo}</Link> : photo}
                     <h3>{href ? <Link href={href}>{p.title}</Link> : p.title}</h3>
                     <p>{p.text}</p>
+                    {rec?.center && <div className="hsg-card-partner"><OrgLink org={rec.center} /></div>}
                   </li>
                 );
               })}

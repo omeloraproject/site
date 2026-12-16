@@ -12,11 +12,11 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const projectsData = unstable_cache(getPublicProjects, ["home-public-projects-v2"], { revalidate: 300 });
+const projectsData = unstable_cache(getPublicProjects, ["home-public-projects-v4"], { revalidate: 300 });
 /** The Teams leaderboard is hidden for now. Set to true to show it again. */
 const SHOW_TEAMS = false;
 
-const teamsData = unstable_cache(getPublicParticipations, ["home-public-participations-v3"], { revalidate: 300 });
+const teamsData = unstable_cache(getPublicParticipations, ["home-public-participations-v4"], { revalidate: 300 });
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
 /** Impact strip figures, shown under How it works. */
@@ -51,10 +51,10 @@ async function ProjectHub() {
     teamsData().catch(() => null),
   ]);
   const byProject = new Map(projects?.map(p => [p.id, p]));
-  const clubs = new Map<string, { name: string; slug: string; raised: number; projects: Set<string> }>();
+  const clubs = new Map<string, { id: string; name: string; slug: string; logoUrl: string | null; raised: number; projects: Set<string> }>();
   for (const entry of entries ?? []) {
     if (!byProject.has(entry.projectId)) continue;
-    const club = clubs.get(entry.team.id) ?? { name: entry.team.name, slug: entry.team.slug, raised: 0, projects: new Set<string>() };
+    const club = clubs.get(entry.team.id) ?? { id: entry.team.id, name: entry.team.name, slug: entry.team.slug, logoUrl: entry.team.logoUrl, raised: 0, projects: new Set<string>() };
     club.raised += entry.raised;
     club.projects.add(entry.projectId);
     clubs.set(entry.team.id, club);
@@ -110,7 +110,7 @@ async function ProjectHub() {
       </div>
       <div className="oh-join">
         <p>Choose a project and rally your club to help fund it.</p>
-        <Link href="/teams/new">Become a team →</Link>
+        <Link href="/projects">Sign up your club →</Link>
       </div>
     </section>}
   </>;

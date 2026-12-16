@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 type Participation = TeamPage["current"][number];
 
-const supportHref = (p: Participation) => `/projects/${p.project.slug}?team=${p.id}#donate-items`;
+const supportHref = (p: Participation) => `/projects/${p.project.slug}`;
 
 function ProjectList({ entries, choose = false }: { entries: Participation[]; choose?: boolean }) {
   return (

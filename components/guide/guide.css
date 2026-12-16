@@ -1,4 +1,5 @@
-/* 2026 Holiday Service Challenge: a compact guide on one white panel over the winter illustration. */
+/* Guide layout: an "On this page" card beside one white panel. Used by the Holiday Service Challenge (winter background)
+   and every project page (.is-project, white background, styled in project-page.css). */
 .hsg {
   --navy: #10245a;
   --blue: #0099ff;
@@ -28,26 +29,9 @@
   padding: 2rem clamp(1.1rem, 4vw, 2.5rem) 2.5rem;
 }
 
-/* Outline: its own small white card, sticky below the navbar, stopping at the end of the page body. */
-.hsg-outline {
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: end;
-  width: 170px;
-  margin-right: 22px;
-  position: sticky;
-  top: calc(var(--header) + 1rem);
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(16, 36, 90, .06);
-  padding: 1rem .9rem 1rem 1rem;
-}
-.hsg-toc p { font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: .6rem; }
-.hsg-toc ul, .hsg-toc-mobile ul { list-style: none; }
-.hsg-toc a { display: block; padding: .35rem 0 .35rem .75rem; border-left: 2px solid var(--rule); color: #3a3a3a !important; font-weight: 500 !important; font-size: .93rem; line-height: 1.3; }
-.hsg-toc a:hover { color: var(--navy) !important; }
-.hsg-toc a[aria-current] { color: var(--navy) !important; font-weight: 700 !important; border-left-color: var(--blue); }
-.hsg-toc-mobile { display: none; }
+/* Table of contents (Sunrise): in the left gutter, sticky below the navbar. */
+.hsg { --sr-toc-top: calc(var(--header) + 1rem); }
+.hsg-outline { grid-column: 1; grid-row: 1; justify-self: end; margin-right: 22px; }
 
 /* Reading column */
 .hsg-main { min-width: 0; }
@@ -108,6 +92,8 @@
 .hsg .hsg-card h3 a { color: #111; }
 .hsg-card p { padding: .3rem .8rem .8rem; font-size: .88rem; line-height: 1.45; color: #3a3a3a; }
 
+.hsg-card-partner { padding: 0 .8rem .9rem; font-size: .86rem; line-height: 1.5; }
+
 /* Budget */
 .hsg-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
 .hsg-table th, .hsg-table td { padding: .5rem .1rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
@@ -117,24 +103,18 @@
 
 /* Teams */
 .hsg-roster { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; }
-.hsg .hsg-roster a { display: inline-flex; align-items: center; min-height: 38px; padding: .4rem .9rem; border-radius: 99px; background: #f9fafc; border: 1px solid #eef0f3; color: #111; }
+.hsg .hsg-roster .sr-org { display: inline-flex; align-items: center; min-height: 38px; padding: .4rem .9rem; border-radius: 99px; background: #f9fafc; border: 1px solid #eef0f3; color: #111; }
 
 /* Phone and small tablet: one column, outline becomes an expandable control. */
 @media (max-width: 1199px) {
   .hsg { grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr); }
-  .hsg-outline { display: none; }
-  .hsg-toc-mobile { display: block; margin-top: .9rem; border: 1px solid var(--rule); border-radius: 10px; }
-  .hsg-toc-mobile summary { min-height: 44px; display: flex; align-items: center; padding: 0 .9rem; font-weight: 700; color: var(--navy); cursor: pointer; }
-  .hsg-toc-mobile nav { padding: 0 .9rem .6rem; }
-  .hsg-toc-mobile a { display: block; padding: .5rem 0 .5rem .7rem; border-left: 2px solid var(--rule); color: #3a3a3a !important; font-weight: 500 !important; }
-  .hsg-toc-mobile a[aria-current] { color: var(--navy) !important; font-weight: 700 !important; border-left-color: var(--blue); }
 }
 @media (max-width: 860px) {
   .hsg { --header: 60px; }
   .hsg-panel { padding-top: 1.5rem; }
   .hsg-cards { grid-template-columns: minmax(0, 1fr); }
   .hsg-card { display: grid; grid-template-columns: 120px minmax(0, 1fr); }
-  .hsg-card > a, .hsg-card > .hsg-photo { grid-row: span 2; }
+  .hsg-card > a, .hsg-card > .hsg-photo { grid-row: span 3; }
   .hsg-card .hsg-photo { height: 100%; aspect-ratio: auto; min-height: 90px; }
 }
 @media (max-width: 480px) {

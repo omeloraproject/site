@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getActivityBySlug, getPeopleByIds, formatShortDate, shortName, BRIDGE_URL } from "@/lib/activities";
+import { partnersNamed } from "@/lib/partners";
+import { OrgLink } from "@/components/org-link";
 import { SignUpCard } from "./sign-up-card";
 import "../activities.css";
 
@@ -79,6 +81,8 @@ export default async function ActivityPage({ params }: Props) {
     return p ? [{ id, name: shortName(p), initials: p.initials }] : [];
   });
 
+  const partners = (await partnersNamed([activity.partners]))(activity.partners);
+
   const deadline = formatShortDate(activity.endDate);
   const facts = [
     activity.format === "In person" && activity.location ? `In person, ${activity.location}` : activity.format,
@@ -102,7 +106,7 @@ export default async function ActivityPage({ params }: Props) {
         <div className="act-detail-grid">
           <article>
             <h1>{activity.title}</h1>
-            {activity.partners && <p className="act-host">{activity.partners}</p>}
+            {partners.length > 0 && <p className="act-host act-orgs">{partners.map((org) => <OrgLink key={org.id} org={org} />)}</p>}
             {facts.length > 0 && (
               <ul className="act-facts" aria-label="Details">
                 {facts.map((f) => <li key={f}>{f}</li>)}

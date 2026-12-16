@@ -37,6 +37,8 @@
   /* Deep brand (buttons + key surfaces); was --orange-dk */
   --red:       #f82c4e;
   --cream:    #fff8ed;
+  /* Saved for later: the light yellow project page background. Not used right now. */
+  --project-yellow: #ffd682;
   --sky:       #09b5ff;
   --cyan:      #02baff; /* was --sky-dk */
   --lime:      #beea88;

@@ -1,3 +1,4 @@
+import { LOGO_URL } from "@omelora/sunrise/logo";
 import { SITE } from "@/lib/data";
 
 /**
@@ -13,7 +14,7 @@ export function SiteSchema() {
       "@type": "NGO",
       name: "Omelora",
       url: "https://www.omelora.org",
-      logo: "https://images.fillout.com/orgid-737092/flowpublicid-uti4bix9xv/widgetid-default/uLyhUKhp6oTaSjVFoLd2M8/LOGO.png",
+      logo: LOGO_URL,
       email: "contact@omelora.org",
       description:
         "Omelora is a youth-led nonprofit breaking barriers in education. We find what keeps students at learning centers from learning, build a fix, and rally student clubs to fund it.",

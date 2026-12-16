@@ -25,9 +25,9 @@ export default async function TeamsPage() {
       <section className="sp-section pt-8">
         <div className="sp-wrap">
           <div hidden>
-            <Link href="/teams/new" className={`inline-flex h-10 items-center gap-2 rounded-md px-4 ${typography.button} ${typography.buttonPrimary}`}>
+            <Link href="/projects" className={`inline-flex h-10 items-center gap-2 rounded-md px-4 ${typography.button} ${typography.buttonPrimary}`}>
               <Users className="h-4 w-4" aria-hidden />
-              Start a Team
+              Sign up your club
             </Link>
           </div>
           {teams.length ? (

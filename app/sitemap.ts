@@ -21,6 +21,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily" as const,
       priority: 0.8,
     })),
+    ...[...new Set(projects.flatMap((p) => (p.center?.href ? [p.center.href] : [])))].map((path) => ({
+      url: `${SITE}${path}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
     { url: `${SITE}/activities`, changeFrequency: "daily", priority: 0.8 },
     ...activities.filter((a) => a.status === "open").map((a) => ({
       url: `${SITE}/activities/${a.slug}`,
@@ -28,7 +33,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
     { url: `${SITE}/teams`, changeFrequency: "daily", priority: 0.8 },
-    { url: `${SITE}/teams/new`, changeFrequency: "monthly", priority: 0.6 },
     ...teams.map((team) => ({
       url: `${SITE}/teams/${team.slug}`,
       changeFrequency: "daily" as const,

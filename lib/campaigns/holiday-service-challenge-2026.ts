@@ -10,8 +10,6 @@ export type CampaignProject = {
   /** Airtable Projects record. null until the record is confirmed; the card then shows no link or photo. */
   projectId: string | null;
   text: string;
-  /** Optional note on the project page saying what a gift there funds. */
-  designation?: string;
 };
 
 export const HOLIDAY_CHALLENGE_2026 = {
@@ -54,7 +52,6 @@ export const HOLIDAY_CHALLENGE_2026 = {
       title: "Christmas Gifts for Martina’s Orphans",
       projectId: "reclFURktqDPhrNWS",
       text: "Gifts, food, and essentials for the children at Divine Wounds in Nsukka, Nigeria.",
-      designation: "Gifts made through this item drive support the selected Christmas items for Divine Wounds.",
     },
     {
       title: "Holiday Support for Wasima’s Orphans",
