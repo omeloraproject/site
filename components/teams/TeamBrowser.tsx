@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { LuSearch as Search } from "react-icons/lu";
+import { LuSearch as Search, LuCheck as Check } from "react-icons/lu";
 import type { TeamCard as TeamCardData } from "@/lib/teams";
 import { textColor, typography } from "@/styles/typography";
 import { TeamCard } from "./TeamCard";
 
-const field = "h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-bridge-action focus-visible:ring-2 focus-visible:ring-bridge-action/20";
 
 export function TeamBrowser({ teams, types }: { teams: TeamCardData[]; types: readonly string[] }) {
   const [query, setQuery] = useState("");
@@ -19,26 +18,56 @@ export function TeamBrowser({ teams, types }: { teams: TeamCardData[]; types: re
   });
   return (
     <div>
-      {teams.length > 1 && <div className="mb-6 flex flex-col gap-2 sm:flex-row">
-        <label className="relative flex-1">
-          <span className="sr-only">Search Teams</span>
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search Teams by name, school or place" className={`${field} w-full pl-9`} />
-        </label>
-        <label>
-          <span className="sr-only">Organization type</span>
-          <select value={type} onChange={(e) => setType(e.target.value)} className={`${field} w-full sm:w-56`}>
-            <option value="">All Teams</option>
-            {types.map((t) => (
-              <option key={t} value={t}>{t}</option>
-            ))}
-          </select>
-        </label>
-      </div>}
+      <div className="act-tools">
+        <div className="act-search">
+          <label htmlFor="team-search" className="act-sr">
+            Search teams
+          </label>
+          <Search aria-hidden />
+          <input
+            id="team-search"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search teams"
+            autoComplete="off"
+          />
+        </div>
+
+        <div className="act-filters" role="group" aria-label="Filter teams">
+          <button
+            type="button"
+            className="act-filter"
+            aria-pressed={!type}
+            onClick={() => setType("")}
+          >
+            {!type && <Check aria-hidden />}
+            All
+          </button>
+
+          {types.map((t) => (
+            <button
+              key={t}
+              type="button"
+              className="act-filter"
+              aria-pressed={type === t}
+              onClick={() => setType(type === t ? "" : t)}
+            >
+              {type === t && <Check aria-hidden />}
+              {t}
+            </button>
+          ))}
+        </div>
+
+        <p className="act-count" aria-live="polite">
+          {shown.length} {shown.length === 1 ? "team" : "teams"}
+        </p>
+      </div>
+
       {shown.length === 0 ? (
         <p className={`${typography.metadata} mt-6 rounded-xl border-2 border-dashed border-border p-6 ${textColor.secondary}`}>No Teams match your search.</p>
       ) : (
-        <ul className="oh-projects is-four">
+        <ul className="oh-projects is-four" style={{ marginTop: "1.25rem" }}>
           {shown.map((team) => <TeamCard key={team.id} team={team} />)}
         </ul>
       )}
