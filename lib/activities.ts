@@ -20,11 +20,11 @@ type ActivityFields = {
   "Hours Value"?: number;
   "Start Date"?: string;
   "End Date"?: string;
-  "Rollup Partner"?: unknown;
+  "Opportunity Source"?: string;
+  "Linked Partnerships"?: string[];
   "Linked Claims"?: string[];
   "Linked Projects"?: string[];
-  /** Not in the base yet. Add a single select [One-time | Recurring] to turn on those filters. */
-  Commitment?: string;
+  "Completion Workflow"?: string;
 };
 
 type ClaimFields = {
@@ -45,16 +45,16 @@ export type Activity = {
   slug: string;
   title: string;
   host: string;
-  /** Partner organizations the work helps, from "Rollup Partner". */
-  partners: string | null;
+  partnerIds: string[];
+  source: "Project" | "Partnership" | "Internal" | null;
   format: "From home" | "In person" | null;
   location: string | null;
-  commitment: "One-time" | "Recurring" | null;
   track: string | null;
   category: string | null;
   description: string | null;
   instructions: string | null;
   hours: number;
+  variableHours: boolean;
   startDate: string | null;
   endDate: string | null;
   slotsTotal: number;
@@ -70,7 +70,7 @@ export type PublicPerson = { id: string; firstName: string; lastName: string; in
 
 const ACTIVITY_FIELDS = [
   "Activity Name", "Track", "Type", "Status", "Location", "Description", "Instructions", "Category",
-  "Slots Max", "Hours Value", "Start Date", "End Date", "Rollup Partner", "Linked Claims", "Linked Projects", "Commitment",
+  "Slots Max", "Hours Value", "Start Date", "End Date", "Opportunity Source", "Linked Partnerships", "Linked Claims", "Linked Projects", "Completion Workflow",
 ] as const;
 
 function strings(value: unknown): string[] {
@@ -110,20 +110,25 @@ function mapActivity(record: { id: string; fields: ActivityFields }, claims: Cla
   const signUpIds = signUpsFor(record.id, claims);
   const slotsTotal = typeof f["Slots Max"] === "number" ? f["Slots Max"] : 0;
   const isFull = raw === "full" || (slotsTotal > 0 && signUpIds.length >= slotsTotal);
-  const commitment = f.Commitment?.trim().toLowerCase();
+
+  const source = f["Opportunity Source"]?.trim().toLowerCase();
   return {
     id: record.id,
     slug: `${slugifySegment(title)}-${record.id}`,
     title,
     host: "Omelora",
-    partners: strings(f["Rollup Partner"]).join(", ") || null,
+    partnerIds: strings(f["Linked Partnerships"]),
+    source: source === "project" ? "Project"
+      : source === "partnership" ? "Partnership"
+      : source === "internal" ? "Internal"
+      : null,
     format: formatOf(f.Type ?? "", f.Location?.trim() ?? ""),
     location: f.Location?.trim() || null,
-    commitment: commitment === "one-time" ? "One-time" : commitment === "recurring" ? "Recurring" : null,
     track: f.Track?.trim() || null,
     category: f.Category?.trim() || null,
     description: f.Description?.trim() || null,
     instructions: f.Instructions?.trim() || null,
+    variableHours: f["Completion Workflow"]?.trim().toLowerCase() === "service evidence",
     hours: typeof f["Hours Value"] === "number" ? f["Hours Value"] : 0,
     startDate: f["Start Date"]?.trim() || null,
     endDate: f["End Date"]?.trim() || null,
@@ -165,7 +170,7 @@ export const getActivities = unstable_cache(
     const claims = claimRecords.map(mapClaim);
     return records.map((r) => mapActivity(r, claims)).filter((a): a is Activity => !!a);
   },
-  ["public-activities-v2"],
+  ["public-activities-v5"],
   { revalidate: 300 },
 );
 
