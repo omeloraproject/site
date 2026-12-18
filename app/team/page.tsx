@@ -1,6 +1,6 @@
+import { PublicPageHeader } from "@omelora/sunrise";
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
-import { PageHero } from "@/components/page-hero";
 import { TeamGrid } from "@/components/team-grid";
 import { getTeam } from "@/lib/team";
 import "../home.css";
@@ -21,8 +21,11 @@ export default async function TeamPage() {
   const team = await getCachedTeam().catch((err) => (console.error("[team]", err), []));
   return (
     <>
-      <PageHero title="Leadership" lead="Omelora is youth-led from the top. Meet the leaders behind our programs." />
-      <section className="sp-section">
+      <PublicPageHeader
+  title="Leadership"
+  description="Omelora is youth-led from the top. Meet the leaders behind our programs."
+/>
+      <section className="sr-public-content sp-section">
         <div className="sp-wrap">
           {team.length > 0 ? <TeamGrid members={team} /> : <p className="sp-prose">Our leadership page is being updated.</p>}
         </div>
