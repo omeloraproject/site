@@ -10,28 +10,26 @@ export type PartnerPage = { org: Org; path: string; location: string | null; des
 export async function getPartnerBySlug(slug: string): Promise<PartnerPage | null> {
   const id = extractRecordIdFromSlug(slug);
   if (!id) return null;
-  const record = await getRecord<PartnerFields>("Partners", id);
+  const record = await getRecord<PartnerFields>("Partnerships", id);
   const org = record && isPublicPartner(record.fields) ? partnerOrg(record.id, record.fields) : null;
   if (!record || !org) return null;
   const projects = (await getPublicProjects()).filter((p) => p.center?.id === record.id);
   return { org, path: partnerPath(org.name, record.id), location: readableLocation(record.fields.Location), description: record.fields.Description?.trim() || null, projects };
 }
 
-/** Active partners by name, for places that only know the name. Cached for 5 minutes. */
-const partnersByName = unstable_cache(
+/** Public organizations indexed by Airtable record ID. */
+export const getPartnershipsById = unstable_cache(
   async (): Promise<Record<string, Org>> => {
-    const rows = await listAllRecords<PartnerFields>("Partners");
+    const rows = await listAllRecords<PartnerFields>("Partnerships");
+
     return Object.fromEntries(rows.flatMap((r) => {
-      const org = isPublicPartner(r.fields) ? partnerOrg(r.id, r.fields) : null;
-      return org ? [[org.name, org]] : [];
+      const org = isPublicPartner(r.fields)
+        ? partnerOrg(r.id, r.fields)
+        : null;
+
+      return org ? [[r.id, org]] : [];
     }));
   },
-  ["partners-by-name-v1"],
+  ["partnerships-by-id-v1"],
   { revalidate: 300 },
 );
-
-/** "Divine Wounds Orphanage, Al Musa Charity Foundation" → linkable partners. Unknown names come back unlinked. */
-export async function partnersNamed(names: (string | null)[]): Promise<(text: string | null) => Org[]> {
-  const known = names.some(Boolean) ? await partnersByName().catch(() => ({}) as Record<string, Org>) : {};
-  return (text) => (text ?? "").split(", ").map((n) => n.trim()).filter(Boolean).map((name) => known[name] ?? { id: name, name });
-}

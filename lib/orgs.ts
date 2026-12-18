@@ -6,7 +6,7 @@ export type PartnerFields = {
   Name?: string;
   Location?: string;
   Description?: string;
-  Status?: string[];
+  Status?: string[] | string;
   Thumbnail?: { url: string; thumbnails?: { large?: { url: string } } }[];
 };
 
@@ -18,7 +18,7 @@ const slug = (name: string, id: string) => {
 export const partnerPath = (name: string, id: string) => `/partners/${slug(name, id)}`;
 
 /** Only Active partners have a public page. */
-export const isPublicPartner = (fields: PartnerFields) => (fields.Status ?? []).includes("Active");
+export const isPublicPartner = (fields: PartnerFields) => (Array.isArray(fields.Status) ? fields.Status : [fields.Status]).some(status => status?.trim().toLowerCase() === "active");
 
 /** A partner center, ready for <PartnerLink>. No link unless it has a public page. */
 export function partnerOrg(id: string, fields: PartnerFields): Org | null {
