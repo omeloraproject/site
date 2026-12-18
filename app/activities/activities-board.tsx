@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@omelora/sunrise";
+
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { LuCheck, LuSearch } from "react-icons/lu";
@@ -14,10 +16,13 @@ export type BoardListing = {
   host: string;
   partners: string | null;
   partnerOrgs: Org[];
+  source: "Project" | "Partnership" | "Internal" | null;
+  category: string | null;
+  track: string | null;
   format: "From home" | "In person" | null;
   location: string | null;
-  commitment: "One-time" | "Recurring" | null;
   hours: number;
+  variableHours: boolean;
   deadline: string | null;
   description: string | null;
   supports: { name: string; href: string }[];
@@ -26,8 +31,14 @@ export type BoardListing = {
   avatars: { id: string; initials: string }[];
 };
 
+const SOURCES = [
+  { label: "All", value: "" },
+  { label: "Projects", value: "Project" },
+  { label: "Partnerships", value: "Partnership" },
+  { label: "Community", value: "Internal" },
+] as const;
+
 type Format = "From home" | "In person";
-type Commitment = "One-time" | "Recurring";
 
 function Filter({ label, pressed, onClick }: { label: string; pressed: boolean; onClick: () => void }) {
   return (
@@ -41,8 +52,10 @@ function Filter({ label, pressed, onClick }: { label: string; pressed: boolean; 
 function Row({ l }: { l: BoardListing }) {
   const meta = [
     l.format === "In person" && l.location ? `In person, ${l.location}` : l.format,
-    l.commitment,
-    l.hours > 0 ? `${l.hours} ${l.hours === 1 ? "hour" : "hours"}` : null,
+    l.category,
+    l.track,
+    SOURCES.find((source) => source.value === l.source)?.label,
+    l.variableHours ? "Variable hours" : l.hours > 0 ? `${l.hours} ${l.hours === 1 ? "hour" : "hours"}` : null,
     l.deadline ? `Due ${l.deadline}` : "Ongoing",
   ].filter(Boolean) as string[];
   return (
@@ -89,23 +102,40 @@ function Row({ l }: { l: BoardListing }) {
 
 export function ActivitiesBoard({ listings }: { listings: BoardListing[] }) {
   const [query, setQuery] = useState("");
+  const [source, setSource] = useState("");
+  const [category, setCategory] = useState("");
+  const [track, setTrack] = useState("");
+
+  const categories = [...new Set(
+    listings.flatMap((l) => l.category ? [l.category] : [])
+  )].sort();
+
+  const tracks = [...new Set(
+    listings.flatMap((l) => l.track ? [l.track] : [])
+  )].sort();
   const [format, setFormat] = useState<Format | null>(null);
-  const [commitment, setCommitment] = useState<Commitment | null>(null);
-  // One-time and Recurring only appear once records carry a commitment.
-  const hasCommitment = listings.some((l) => l.commitment);
+
 
   const shown = useMemo(() => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return listings.filter((l) => {
+      if (source && l.source !== source) return false;
+      if (category && l.category !== category) return false;
+      if (track && l.track !== track) return false;
       if (format && l.format !== format) return false;
-      if (commitment && l.commitment !== commitment) return false;
       const text = `${l.title} ${l.host} ${l.partners ?? ""} ${l.description ?? ""} ${l.supports.map((p) => p.name).join(" ")} ${l.keywords}`.toLowerCase();
       return words.every((w) => text.includes(w));
     });
-  }, [listings, query, format, commitment]);
+  }, [listings, query, format, source, category, track]);
 
-  const filtered = !!(query.trim() || format || commitment);
-  const reset = () => { setQuery(""); setFormat(null); setCommitment(null); };
+  const filtered = !!(query.trim() || format || source || category || track);
+  const reset = () => {
+    setQuery("");
+    setFormat(null);
+    setSource("");
+    setCategory("");
+    setTrack("");
+  };
 
   return (
     <section aria-labelledby="act-open-title">
@@ -123,17 +153,53 @@ export function ActivitiesBoard({ listings }: { listings: BoardListing[] }) {
             autoComplete="off"
           />
         </div>
-        <div className="act-filters" role="group" aria-label="Filter activities">
-          <Filter label="All" pressed={!format && !commitment} onClick={() => { setFormat(null); setCommitment(null); }} />
-          <Filter label="From home" pressed={format === "From home"} onClick={() => setFormat(format === "From home" ? null : "From home")} />
-          <Filter label="In person" pressed={format === "In person"} onClick={() => setFormat(format === "In person" ? null : "In person")} />
-          {hasCommitment && (
-            <>
-              <Filter label="One-time" pressed={commitment === "One-time"} onClick={() => setCommitment(commitment === "One-time" ? null : "One-time")} />
-              <Filter label="Recurring" pressed={commitment === "Recurring"} onClick={() => setCommitment(commitment === "Recurring" ? null : "Recurring")} />
-            </>
-          )}
+        <div className="act-filters" role="group" aria-label="Opportunity source">
+          {SOURCES.map((item) => (
+            <Filter
+              key={item.value}
+              label={item.label}
+              pressed={source === item.value}
+              onClick={() => setSource(item.value)}
+            />
+          ))}
         </div>
+
+        <div className="act-refinements">
+          <Select
+            aria-label="Location"
+            value={format ?? ""}
+            onChange={(e) => setFormat((e.target.value || null) as Format | null)}
+          >
+            <option value="">All locations</option>
+            <option value="From home">From home</option>
+            <option value="In person">In person</option>
+          </Select>
+
+          <Select
+            aria-label="Category"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            <option value="">All categories</option>
+            {categories.map((value) => (
+              <option key={value} value={value}>{value}</option>
+            ))}
+          </Select>
+
+          <Select
+            aria-label="Track"
+            value={track}
+            onChange={(e) => setTrack(e.target.value)}
+          >
+            <option value="">All tracks</option>
+            {tracks.map((value) => (
+              <option key={value} value={value}>{value}</option>
+            ))}
+          </Select>
+
+
+        </div>
+
         <p className="act-count" aria-live="polite">
           {shown.length} {shown.length === 1 ? "activity" : "activities"}
         </p>
