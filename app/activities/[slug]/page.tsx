@@ -1,8 +1,9 @@
+import { PageTitle, Badge, typography } from "@omelora/sunrise";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getActivityBySlug, getPeopleByIds, formatShortDate, shortName, BRIDGE_URL } from "@/lib/activities";
-import { partnersNamed } from "@/lib/partners";
+import { getActivityBySlug, getPeopleByIds, getProjectLinks, formatShortDate, shortName, BRIDGE_URL } from "@/lib/activities";
+import { getPartnershipsById } from "@/lib/partners";
 import { OrgLink } from "@/components/org-link";
 import { SignUpCard } from "./sign-up-card";
 import "../activities.css";
@@ -81,13 +82,24 @@ export default async function ActivityPage({ params }: Props) {
     return p ? [{ id, name: shortName(p), initials: p.initials }] : [];
   });
 
-  const partners = (await partnersNamed([activity.partners]))(activity.partners);
+  const [partnerships, projects] = await Promise.all([
+    getPartnershipsById(),
+    getProjectLinks(),
+  ]);
+  const partners = activity.partnerIds.flatMap(id =>
+    partnerships[id] ? [partnerships[id]] : []
+  );
+  const supports = activity.projectIds.flatMap(id =>
+    projects[id] ? [projects[id]] : []
+  );
 
   const deadline = formatShortDate(activity.endDate);
   const facts = [
     activity.format === "In person" && activity.location ? `In person, ${activity.location}` : activity.format,
-    activity.commitment,
-    activity.hours > 0 ? `${activity.hours} ${activity.hours === 1 ? "hour" : "hours"}` : null,
+    activity.category,
+    activity.track,
+    activity.source === "Internal" ? "Community" : activity.source,
+    activity.variableHours ? "Variable hours" : activity.hours > 0 ? `${activity.hours} ${activity.hours === 1 ? "hour" : "hours"}` : null,
     deadline ? `Due ${deadline}` : "Ongoing",
   ].filter(Boolean) as string[];
 
@@ -105,23 +117,41 @@ export default async function ActivityPage({ params }: Props) {
         <Link href="/activities" className="act-back">← All activities</Link>
         <div className="act-detail-grid">
           <article>
-            <h1>{activity.title}</h1>
+            <PageTitle>{activity.title}</PageTitle>
             {partners.length > 0 && <p className="act-host act-orgs">{partners.map((org) => <OrgLink key={org.id} org={org} />)}</p>}
             {facts.length > 0 && (
               <ul className="act-facts" aria-label="Details">
-                {facts.map((f) => <li key={f}>{f}</li>)}
+                {facts.map((f) => <li key={f}><Badge variant="outline">{f}</Badge></li>)}
               </ul>
             )}
-            {activity.description && <p className="act-body">{linkify(activity.description)}</p>}
+            {supports.length > 0 && (
+              <p className="act-supports">
+                Supports{" "}
+                {supports.map((project, i) => (
+                  <span key={project.slug}>
+                    {i > 0 && ", "}
+                    <Link href={`/projects/${project.slug}`}>{project.name}</Link>
+                  </span>
+                ))}
+              </p>
+            )}
+            {!activity.endDate && activity.status !== "closed" && (
+              <p className={`act-body ${typography.body}`}>
+                This is an ongoing volunteer opportunity.
+                Register once and submit additional service hours
+                through Bridge as you complete your work.
+              </p>
+            )}
+            {activity.description && <p className={`act-body ${typography.body}`}>{linkify(activity.description)}</p>}
             {steps.length > 0 && (
-              <section className="act-steps" aria-labelledby="act-steps-title">
+              <section className={`act-steps ${typography.body}`} aria-labelledby="act-steps-title">
                 <h2 id="act-steps-title">Instructions</h2>
                 <ol>
                   {steps.map((s, i) => (
                     <li key={i}>
                       <span className="act-step-n" aria-hidden>{i + 1}</span>
                       <div>
-                        {linkify(s.text)}
+                        {linkify(s.text.replace(/^\d+[.)]\s+/, ""))}
                         {s.samples.map((t, j) => (
                           <div key={j} className="act-sample">
                             <p>{t.includes("\n") ? "Example" : "Copy this message"}</p>
@@ -142,7 +172,9 @@ export default async function ActivityPage({ params }: Props) {
             slotsTotal={activity.slotsTotal}
             recent={recent}
             bridgeHref={`${BRIDGE_URL}/start/${activity.id}`}
-            note={/\bletters?\b/i.test(activity.title) ? "After you sign up, you'll write your letters in Bridge." : null}
+            note={activity.source === "Partnership"
+              ? "Register in Bridge to access the application and track your volunteer work."
+              : "Register and submit your completed work in Bridge."}
           />
         </div>
       </div>
