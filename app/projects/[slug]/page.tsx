@@ -4,12 +4,13 @@ import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { ProjectFeature, type Stat } from "@omelora/sunrise/forms";
 import { OrgIcon } from "@omelora/sunrise/org-link";
-import { Scene } from "@omelora/sunrise/scene";
+import { ProjectScene } from "@/components/project-scene";
 import "@omelora/sunrise/forms.css";
 import { getProjectBySlug, getPublicProjects, type ProjectPage as Project } from "@/lib/projects";
 import { getTeamsForProject } from "@/lib/teams";
 import { clubFromCode, FUNDRAISE_URL } from "@/lib/fundraise";
 import { NONPROFIT_LINE, SPONSOR } from "@/lib/sponsor";
+import { PROJECT_FUNDS } from "@/lib/project-funds";
 import { ImpactStrip } from "@/components/impact-strip";
 import { PartnerLogos } from "@/components/partner-logos";
 import { formatUsd } from "@/lib/format";
@@ -101,6 +102,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
   const campaign = found && { ...found, open: new Date() <= new Date(`${found.endDate}T23:59:59-05:00`) };
   const [lead, ...rest] = storyParagraphs([project.cardSummary, project.summary, project.description]);
   const percent = project.goal > 0 ? Math.min(100, Math.round((project.amountRaised / project.goal) * 100)) : 0;
+  const funds = PROJECT_FUNDS[project.id] ?? [];
   const stats: Stat[] = [
     ...(project.goal > 0 ? [{ label: "Our goal together", value: formatUsd(project.goal) }] : []),
     ...(project.clubTarget > 0 ? [{ label: "We're looking for", value: `${project.clubTarget} clubs` }] : []),
@@ -110,7 +112,8 @@ export default async function ProjectPage({ params, searchParams }: Props) {
 
   return (
     <main className="ps">
-      <Scene>
+      <div className="ps-hero">
+        <ProjectScene />
         <div className="srf-page">
           <div className="ps-top">
             <ProjectFeature
@@ -123,26 +126,38 @@ export default async function ProjectPage({ params, searchParams }: Props) {
               stats={stats}
             />
             <p className="ps-byline">By <strong>Omelora</strong>, a student-run 501(c)(3) nonprofit removing barriers to education.</p>
-            <section className="srf-card ps-card" id="register" aria-label="Sign up">
+            {project.signUpOpen && (
+              <section className="srf-card ps-card ps-next" aria-labelledby="next-heading">
+                <h2 id="next-heading">What happens next</h2>
+                <ol className="ps-steps">
+                  <li><h3>Plan it with us</h3><p>Book a short call. We&apos;ll help you pick an idea and a date.</p></li>
+                  <li><h3>Hold your fundraiser</h3><p>You get a page to share and a poster to print.</p></li>
+                  <li><h3>Send in what you raised</h3><p>Then we&apos;ll show you what it paid for.</p></li>
+                </ol>
+              </section>
+            )}
+            <section className="srf-card ps-card ps-signup" id="register" aria-label="Sign up">
               {project.signUpOpen ? <ClubSignUp projectId={project.id} club={club} signInUrl={`${FUNDRAISE_URL}/signin`} /> : <Closed project={project} campaign={campaign} />}
               <p className="ps-trust">Run by students. Fiscally sponsored by {SPONSOR.knownAs}, a 501(c)(3) nonprofit.</p>
             </section>
           </div>
-
-          {project.signUpOpen && (
-            <section className="srf-card ps-card ps-next" aria-labelledby="next-heading">
-              <h2 id="next-heading">What happens next</h2>
-              <ol className="ps-steps">
-                <li><h3>Plan it with us</h3><p>Book a short call. We&apos;ll help you pick an idea and a date.</p></li>
-                <li><h3>Hold your fundraiser</h3><p>You get a page to share and a poster to print.</p></li>
-                <li><h3>Send in what you raised</h3><p>Then we&apos;ll show you what it paid for.</p></li>
-              </ol>
-            </section>
-          )}
         </div>
-      </Scene>
+      </div>
 
       <div className="ps-more">
+        {funds.length > 0 && (
+          <section className="ps-section" aria-labelledby="funds-heading">
+            <h2 id="funds-heading">Where the money goes</h2>
+            <ul className="ps-funds">
+              {funds.map((f) => (
+                <li key={f.use}>
+                  <span className="ps-funds-use">{f.use}{f.detail && <small>{f.detail}</small>}</span>
+                  <span className="ps-funds-amt">{formatUsd(f.amount)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section className="ps-section" aria-labelledby="who-heading">
           <h2 id="who-heading">Who we are</h2>
           <p>Omelora is run by students. We find what keeps kids at a learning center from learning. Then clubs like yours raise the money to fix it, and we bring it to the center.</p>

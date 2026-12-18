@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Scene } from "@omelora/sunrise/scene";
+import { ProjectScene } from "@/components/project-scene";
 import { getPublicProjects, type ProjectSummary } from "@/lib/projects";
 import { getPublicParticipations } from "@/lib/teams";
 import { ProjectCard, type CardTeam } from "@/components/project-card";
@@ -32,10 +32,11 @@ export default async function ProjectsPage() {
 
   return (
     <main>
-      <Scene className="pj-hero">
+      <div className="pj-hero">
+        <ProjectScene />
         <h1>Projects</h1>
         <p>Pick a project, sign up your club, and we&apos;ll help you plan a fundraiser for it.</p>
-      </Scene>
+      </div>
       <div className="sp-wrap pj-lists">
         {projects.length === 0 && <p>New projects are coming soon.</p>}
         {current.length > 0 && <section aria-labelledby="current-heading"><h2 id="current-heading">Happening now</h2>{list(current)}</section>}

@@ -2,8 +2,14 @@
    The cards, fields and buttons are Sunrise form parts (forms.css). Only the layout lives here. */
 .ps { background: #fff; }
 .ps .srf-page { display: block; max-width: 1120px; margin: 0 auto; padding: 40px 20px 72px; }
-.ps-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
-.ps .ps-card { grid-column: auto; grid-row: auto; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 2px 10px rgba(24, 62, 94, .08); }
+.ps-hero { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(180deg, #d4ecfd 0%, #e4f3fd 68%, #eef8fe 100%); }
+.ps-hero-art { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; width: 100%; height: 340px; display: block; }
+.ps-top { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 37%, 440px); grid-template-areas: "feat signup" "byline signup" "next signup"; gap: 0 44px; align-items: start; }
+.ps-top > .srf-feature { grid-area: feat; }
+.ps-top > .ps-byline { grid-area: byline; }
+.ps-top > .ps-next { grid-area: next; }
+.ps-top > .ps-signup { grid-area: signup; position: sticky; top: 88px; }
+.ps .ps-card { border: 0; border-radius: 16px; background: #fff; box-shadow: 0 2px 10px rgba(24, 62, 94, .08); }
 
 /* The project */
 .ps .srf-feature { margin: 0; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 2px 10px rgba(24, 62, 94, .08); }
@@ -16,8 +22,8 @@
 .ps .srf-feature-more { margin-top: 10px; font-size: 15px; }
 .ps .srf-feature-more p { font-size: 15px; }
 .ps .srf-stats { display: grid; grid-auto-flow: row; justify-content: stretch; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; margin-top: 20px; padding-top: 18px; }
-.ps .srf-stats dd { font-size: 20px; }
-.ps .srf-stats dt { font-size: 14px; }
+.ps .srf-stats dd { font-size: 22px; font-weight: 700; }
+.ps .srf-stats dt { font-size: 13px; font-weight: 600; color: #475569; }
 
 /* The form */
 .ps .srf-page .srf-title { margin-top: 0; font: 700 28px/1.2 var(--sr-font-ui); letter-spacing: -.015em; overflow-wrap: anywhere; }
@@ -63,6 +69,11 @@
 .ps-bar { height: 10px; margin-top: 12px; border-radius: 99px; background: #eef0f3; overflow: hidden; }
 .ps-bar span { display: block; height: 100%; border-radius: 99px; background: #0099ff; }
 .ps-raised strong { font-size: 1.35rem; font-weight: 700; }
+.ps-funds { display: grid; gap: 10px; margin-top: 16px; max-width: 520px; list-style: none; }
+.ps-funds li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 18px; border: 1px solid #e3e4e8; border-radius: 12px; }
+.ps-funds-use { font-weight: 600; color: #111; }
+.ps-funds-use small { display: block; margin-top: 2px; font-weight: 400; font-size: 14px; color: #555; }
+.ps-funds-amt { flex: none; font-weight: 700; font-size: 18px; color: #0099ff; }
 .ps-clubs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; list-style: none; }
 .ps-row { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 18px; border: 1px solid #e3e4e8; border-radius: 12px; color: #111; text-decoration: none; }
 a.ps-row:hover { border-color: #cdd0d6; background: #f9fafc; }
@@ -96,8 +107,10 @@ a.ps-row:hover { border-color: #cdd0d6; background: #f9fafc; }
 
 @media (max-width: 860px) {
   .ps .srf-page { padding: 16px 12px 48px; }
-  .ps-top, .ps-steps, .ps-clubs { grid-template-columns: minmax(0, 1fr); }
-  .ps-top { gap: 16px; }
+  .ps-steps, .ps-clubs { grid-template-columns: minmax(0, 1fr); }
+  .ps-top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "feat" "byline" "signup" "next"; gap: 16px 0; }
+  .ps-top > .ps-signup { position: static; }
+  .ps-top > .ps-byline, .ps-top > .ps-next { margin-top: 0; }
   .ps-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .ps-impact { padding: 22px 12px; }
   .ps-next { margin-top: 16px; }

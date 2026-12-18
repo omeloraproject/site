@@ -4,11 +4,11 @@
 @media (max-width: 760px) { .oh-projects.is-four { grid-template-columns: 1fr; } }
 
 /* The painted top of the page. The text stays on the sky, above the hills. */
-.pj-hero { padding: 64px 20px max(210px, 19vw); text-align: center; }
-.pj-hero .sr-scene-art { height: 240px; }
+.pj-hero { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(180deg, #d4ecfd 0%, #e4f3fd 70%, #eef8fe 100%); padding: 64px 20px max(210px, 19vw); text-align: center; }
+.pj-hero .ps-hero-art { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; width: 100%; height: 240px; display: block; }
 .pj-hero h1 { font: 700 clamp(2.4rem, 6vw, 3.6rem)/1.05 var(--sr-font-ui); letter-spacing: -.03em; color: #111; }
 .pj-hero p { max-width: 32em; margin: 14px auto 0; font: 400 1.15rem/1.55 var(--sr-font-text); color: #23394a; }
 .pj-lists { padding-top: 44px; padding-bottom: 64px; }
 .pj-lists section + section { margin-top: 48px; }
 .pj-lists h2 { margin-bottom: 18px; font: 700 1.5rem/1.3 var(--sr-font-ui); letter-spacing: -.015em; color: #111; }
-@media (max-width: 760px) { .pj-hero { padding: 44px 20px 160px; } .pj-hero .sr-scene-art { height: 190px; } }
+@media (max-width: 760px) { .pj-hero { padding: 44px 20px 160px; } .pj-hero .ps-hero-art { height: 190px; } }
