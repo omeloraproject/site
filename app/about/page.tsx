@@ -1,5 +1,5 @@
+import { PublicPageHeader } from "@omelora/sunrise";
 import type { Metadata } from "next";
-import { PageHero } from "@/components/page-hero";
 import "../site-pages.css";
 
 export const metadata: Metadata = {
@@ -12,9 +12,12 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <PageHero title="Why We Exist" lead="Omelora means changemaker in Igbo. We help young people become changemakers in their communities." />
+      <PublicPageHeader
+  title="Why We Exist"
+  description="We rally communities to remove barriers to education."
+/>
 
-      <section className="sp-section">
+      <section className="sr-public-content sp-section">
         <div className="sp-wrap sp-prose">
           <p>
             While on a trip to Nigeria with her mother, Kyra visited a nearby orphanage and saw young people with too few learning
