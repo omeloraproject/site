@@ -1,14 +1,12 @@
 import { PublicPageHeader } from "@omelora/sunrise";
-import Link from "next/link";
 import type { Metadata } from "next";
-import { LuUsers as Users } from "react-icons/lu";
 import { getApprovedTeams, ORGANIZATION_TYPES } from "@/lib/teams";
 import "../activities/activities.css";
 import "../site-pages.css";
 import "@/components/project-card.css";
 import "../projects/projects-page.css";
 import { TeamBrowser } from "@/components/teams/TeamBrowser";
-import { typography } from "@/styles/typography";
+import { typography } from "@omelora/sunrise";
 
 export const dynamic = "force-dynamic";
 
@@ -29,12 +27,7 @@ export default async function TeamsPage() {
       <section className="sr-public-content">
         <div className="act-wrap">
 
-          <div hidden>
-            <Link href="/projects" className={`inline-flex h-10 items-center gap-2 rounded-md px-4 ${typography.button} ${typography.buttonPrimary}`}>
-              <Users className="h-4 w-4" aria-hidden />
-              Sign up your club
-            </Link>
-          </div>
+
           {teams.length ? (
             <TeamBrowser teams={teams} types={ORGANIZATION_TYPES} />
           ) : (

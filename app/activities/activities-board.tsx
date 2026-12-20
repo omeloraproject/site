@@ -1,10 +1,9 @@
 "use client";
 
-import { Select } from "@omelora/sunrise";
+import { Select, SearchInput, SegmentedControl, FilterToolbar, EmptyState, Button, buttonClasses, typography } from "@omelora/sunrise";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { LuCheck, LuSearch } from "react-icons/lu";
 import type { Org } from "@omelora/sunrise/org-link";
 import { OrgLink } from "@/components/org-link";
 import { avatarColor } from "@/lib/avatar";
@@ -40,15 +39,6 @@ const SOURCES = [
 
 type Format = "From home" | "In person";
 
-function Filter({ label, pressed, onClick }: { label: string; pressed: boolean; onClick: () => void }) {
-  return (
-    <button type="button" className="act-filter" aria-pressed={pressed} onClick={onClick}>
-      {pressed && <LuCheck aria-hidden />}
-      {label}
-    </button>
-  );
-}
-
 function Row({ l }: { l: BoardListing }) {
   const meta = [
     l.format === "In person" && l.location ? `In person, ${l.location}` : l.format,
@@ -61,7 +51,7 @@ function Row({ l }: { l: BoardListing }) {
   return (
     <li className="act-row">
       <div className="act-row-main">
-        <h3>{l.title}</h3>
+        <h3 className={typography.cardTitle}>{l.title}</h3>
         <p className="act-meta">
           {l.partnerOrgs.map((org) => <span key={org.id}><OrgLink org={org} /></span>)}
           {meta.map((m) => <span key={m}>{m}</span>)}
@@ -92,7 +82,7 @@ function Row({ l }: { l: BoardListing }) {
             {l.signUps} signed up
           </p>
         ) : <p className="act-people">Be the first to join</p>}
-        <Link href={l.href} className="act-action" aria-label={`View ${l.title}`}>
+        <Link href={l.href} className={buttonClasses({ variant: "outline", size: "sm" })} aria-label={`View ${l.title}`}>
           View <span aria-hidden>→</span>
         </Link>
       </div>
@@ -140,28 +130,27 @@ export function ActivitiesBoard({ listings }: { listings: BoardListing[] }) {
   return (
     <section aria-labelledby="act-open-title">
       <h2 id="act-open-title" className="act-sr">Open opportunities</h2>
-      <div className="act-tools">
-        <div className="act-search">
-          <label htmlFor="act-search" className="act-sr">Search activities</label>
-          <LuSearch aria-hidden />
-          <input
-            id="act-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search activities"
-            autoComplete="off"
+      <FilterToolbar count={
+        <span aria-live="polite">
+          {shown.length} {shown.length === 1 ? "activity" : "activities"}
+        </span>
+      }>
+        <SearchInput
+          id="act-search"
+          aria-label="Search activities"
+          variant="rounded"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search activities"
+          autoComplete="off"
+        />
+        <div role="group" aria-label="Opportunity source">
+          <SegmentedControl
+            options={SOURCES}
+            value={source}
+            onValueChange={setSource}
+            variant="pill"
           />
-        </div>
-        <div className="act-filters" role="group" aria-label="Opportunity source">
-          {SOURCES.map((item) => (
-            <Filter
-              key={item.value}
-              label={item.label}
-              pressed={source === item.value}
-              onClick={() => setSource(item.value)}
-            />
-          ))}
         </div>
 
         <div className="act-refinements">
@@ -200,20 +189,23 @@ export function ActivitiesBoard({ listings }: { listings: BoardListing[] }) {
 
         </div>
 
-        <p className="act-count" aria-live="polite">
-          {shown.length} {shown.length === 1 ? "activity" : "activities"}
-        </p>
-      </div>
+        </FilterToolbar>
 
       {shown.length > 0 ? (
         <ul className="act-list">
           {shown.map((l) => <Row key={l.id} l={l} />)}
         </ul>
       ) : (
-        <div className="act-empty">
-          <p>{listings.length === 0 ? "New activities are coming soon." : "No activities match your search and filters."}</p>
-          {filtered && <button type="button" onClick={reset}>Clear search and filters</button>}
-        </div>
+        <EmptyState
+          description={listings.length === 0
+            ? "New activities are coming soon."
+            : "No activities match your search and filters."}
+          action={filtered && (
+            <Button variant="outline" onClick={reset}>
+              Clear search and filters
+            </Button>
+          )}
+        />
       )}
     </section>
   );

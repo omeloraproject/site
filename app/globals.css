@@ -48,8 +48,8 @@
   --ink:       #242424;
   --rule-dark: rgba(0, 0, 0, 0.12);
   --rule-light: rgba(255, 255, 255, 0.22);
-  --font-body: var(--font-dm-sans), 'DM Sans', sans-serif;
-  /* Body text font. font-trial.css can point this somewhere else. */
+  --font-body: var(--sr-font-body, var(--font-inter, Inter), sans-serif);
+  /* Standard website typography from Sunrise. */
   --font-text: var(--font-body);
   --max:       900px;
   --pad:       clamp(1.25rem, 5vw, 3rem);
@@ -128,4 +128,26 @@ section {
   text-transform: none;
   color: #111;
   text-wrap: balance;
+}
+
+/* Shared Sunrise component utilities */
+@source "../node_modules/@omelora/sunrise/src";
+
+/* Sunrise registration theme utilities */
+@theme inline {
+  --color-link: var(--sr-link, #2563eb);
+  --color-border: var(--sr-border, #e5e5e5);
+  --color-background: var(--sr-white, #ffffff);
+  --color-foreground: var(--sr-ink, #242424);
+  --color-muted-foreground: var(--sr-muted, #666666);
+  --color-primary: var(--sr-yellow, #ffc532);
+  --color-primary-soft: #fff8ed;
+  --color-input: var(--sr-border, #e5e5e5);
+  --color-muted: #f5f5f5;
+  --color-ring: var(--sr-link, #2563eb);
+  --color-destructive: #dc2626;
+}
+
+.onav {
+  font-family: var(--sr-font-body);
 }

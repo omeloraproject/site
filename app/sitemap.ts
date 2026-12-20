@@ -3,6 +3,8 @@ import { getPublicProjects } from "@/lib/projects";
 import { getApprovedTeams } from "@/lib/teams";
 import { getActivities } from "@/lib/activities";
 
+export const dynamic = "force-dynamic";
+
 const SITE = "https://www.omelora.org";
 
 /** Real pages only. Google ignores #anchors, so sections need their own pages to be listed. */

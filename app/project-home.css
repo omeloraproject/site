@@ -3,7 +3,7 @@
    --blue is for text links on white. --sun (yellow) is only for primary actions. */
 .oh {--sky:#eef6fc;--sky-2:#cfe6f8;--blue:#0a6fd1;--band:#0099ff;--navy:#10245a;--ink:#262626;--muted:#555;--sun:#ffc531;
   background:#fff;color:var(--ink);padding:0 max(7vw,calc((100vw - 1040px)/2));overflow:clip}
-.oh h1,.oh h2 {font-family:Deacon,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:0;line-height:1.05;color:var(--navy);text-wrap:balance}
+.oh h2 {font-family:Deacon,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:0;line-height:1.05;color:var(--navy);text-wrap:balance}
 .oh h3,.oh summary {line-height:1.25;text-wrap:balance}
 .oh a:hover,.oh summary:hover {text-decoration:underline;text-underline-offset:.22em}
 
@@ -21,7 +21,18 @@
 
 /* Copy: the headline sits on two lines */
 .oh-copy {display:flex;flex-direction:column;align-items:center;margin:0 auto;max-width:48rem}
-.oh h1 {font-family:var(--font-body);font-weight:800;letter-spacing:-.02em;font-size:clamp(2.3rem,4.6vw,3.6rem);color:#111}
+.oh h1.homepage-display-heading {
+  font-family: var(--font-dm-sans), sans-serif;
+  font-weight: 700;
+  font-synthesis: none;
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: -.02em;
+  font-size: clamp(2.3rem, 4.6vw, 3.6rem);
+  line-height: 1.05;
+  color: #111;
+  text-wrap: balance;
+}
 .oh h1 em {display:block;font-style:normal}
 .oh-copy p {max-width:32em;font-size:clamp(1.15rem,1.6vw,1.4rem);line-height:1.5;color:#111;margin:1.1rem 0 1.5rem}
 .oh-actions {display:flex;align-items:center;justify-content:center;gap:.7rem;flex-wrap:wrap;font-weight:700}
@@ -36,7 +47,7 @@
     radial-gradient(ellipse 50% 34% at 50% 114%,#fbb22b 97%,transparent 100%),
     linear-gradient(#ffd95c,#ffc531)}
 .oh-actions a.is-sign-up:hover {border-color:#3d2600}
-.oh-actions a:is(.is-projects,.is-teams) {background:#fff;color:var(--navy);border:1.5px solid #e5e5e3}
+
 /* Holiday Service Challenge button: a little snowy scene. Snow dots in a pale winter sky, a snowbank along the bottom. */
 .oh-actions a.is-holiday {position:relative;overflow:hidden;color:var(--navy);border:1.5px solid #a9d8f5;
   background:
@@ -78,7 +89,7 @@
 /* Projects gallery: same width as the How row above. Photo, country, name, club credit */
 .oh-gallery {max-width:880px;margin:-1px auto 0;background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax);padding:2rem 0 2.5rem}
 .oh-gallery .oh-heading {margin-bottom:.9rem}
-/* Lighter section headings: DM Sans Bold in caps (Deacon only comes in Black) */
+/* Shared interface typography for homepage section headings. */
 .oh-gallery h2,.oh .oh-howrow h3 {font-family:var(--font-body);font-weight:700;letter-spacing:-.01em}
 .oh-gallery .oh-heading>a {min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--blue);font-size:1rem}
 .oh-gallery .oh-heading>a:hover {text-decoration:underline}

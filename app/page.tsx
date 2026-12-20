@@ -117,9 +117,9 @@ export default function Home() {
         <CountryBadge country={p.country} image={p.image} color={p.color} tilt={p.tilt} />
       </div>)}</div>
       <div className="oh-copy">
-        <h1>We break barriers <em>in education</em></h1>
+        <h1 className="homepage-display-heading">We break barriers <em>in education</em></h1>
         <p>We find what keeps students at a learning center from learning. Then we build a fix, rally advocacy clubs to fund it, and bring it to the center.</p>
-        <div className="oh-actions"><Suspense fallback={<SignUpLink href="/projects" />}><SignUpButton /></Suspense><a className="is-projects" href="#projects">Projects</a><Link className="is-teams" href="/teams">Teams</Link><Link className="is-holiday" href="/holiday-service-challenge-2026">Holiday Service Challenge 2026</Link></div>
+        <div className="oh-actions"><Suspense fallback={<SignUpLink href="/projects" />}><SignUpButton /></Suspense><a className="is-projects sr-public-pill" href="#projects">Projects</a><Link className="is-teams sr-public-pill" href="/teams">Teams</Link><Link className="is-holiday" href="/holiday-service-challenge-2026">Holiday Service Challenge 2026</Link></div>
       </div>
       <div className="oh-places oh-places-right">{PLACES.slice(2).map(p => <div key={p.country} className="oh-place">
         <CountryBadge country={p.country} image={p.image} color={p.color} tilt={p.tilt} />

@@ -6,31 +6,6 @@
 }
 
 /* Projects */
-.home-projects {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.5rem;
-}
-@media (max-width: 1000px) { .home-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .home-projects { grid-template-columns: 1fr; } }
-.home-project {
-  display: block;
-  color: var(--ink);
-  text-decoration: none;
-}
-.home-project-img {
-  aspect-ratio: 4 / 3;
-  border-radius: 1.5rem;
-  overflow: hidden;
-  background: #f7f7f5;
-}
-.home-project-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s; }
-.home-project:hover .home-project-img img { transform: scale(1.02); }
-.home-project-name { font-size: 1.15rem; font-weight: 600; line-height: 1.3; margin-top: 0.9rem; }
-.home-project-summary { font-size: 0.95rem; line-height: 1.5; color: #4a4a4a; margin-top: 0.3rem; }
-.home-progress { height: 6px; border-radius: 999px; background: #eeeeec; overflow: hidden; margin-top: 0.8rem; }
-.home-progress > div { height: 100%; border-radius: 999px; background: #02a95c; }
 
 /* Team: big round photos, heavy names, Read bio pill */
 .home-team {

@@ -1,7 +1,5 @@
-import { OmeloraNavbar } from "@omelora/sunrise/navbar";
-import { SITE } from "@/lib/data";
+import { SiteNavbar } from "@omelora/sunrise/navbar";
 
-/** Sunrise's navbar, on every page. Change its links in the sunrise repo. */
-export default function SiteNav() {
-  return <OmeloraNavbar origin="https://www.omelora.org" cta={{ label: SITE.hero.donateLabel, href: SITE.hero.donateLink }} />;
+export default function Navbar() {
+  return <SiteNavbar origin="https://www.omelora.org" />;
 }

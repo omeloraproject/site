@@ -1,4 +1,4 @@
-import { PublicPageHeader } from "@omelora/sunrise";
+import { PublicPageHeader, typography } from "@omelora/sunrise";
 import type { Metadata } from "next";
 import { getPublicProjects, type ProjectSummary } from "@/lib/projects";
 import { getPublicParticipations } from "@/lib/teams";
@@ -38,8 +38,8 @@ export default async function ProjectsPage() {
 />
       <div className="sr-public-content sp-wrap pj-lists">
         {projects.length === 0 && <p>New projects are coming soon.</p>}
-        {current.length > 0 && <section aria-labelledby="current-heading"><h2 id="current-heading">Happening now</h2>{list(current)}</section>}
-        {finished.length > 0 && <section aria-labelledby="finished-heading"><h2 id="finished-heading">What we&apos;ve done so far</h2>{list(finished)}</section>}
+        {current.length > 0 && <section aria-labelledby="current-heading"><h2 id="current-heading" className={typography.sectionTitle}>Happening now</h2>{list(current)}</section>}
+        {finished.length > 0 && <section aria-labelledby="finished-heading"><h2 id="finished-heading" className={typography.sectionTitle}>What we&apos;ve done so far</h2>{list(finished)}</section>}
       </div>
     </main>
   );

@@ -1,3 +1,4 @@
+import { typography } from "@omelora/sunrise";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -33,13 +34,13 @@ export default async function PartnerPage({ params }: Props) {
         <header className="hsg-section pp-org-head">
           <OrgIcon {...partner.org} size={72} />
           <div>
-            <h1>{partner.org.name}</h1>
+            <h1 className={typography.pageTitle}>{partner.org.name}</h1>
             {partner.location && <p className="hsg-dates">{partner.location}</p>}
           </div>
         </header>
         {partner.description && <section className="hsg-section pp-prose" aria-label="About"><p>{partner.description}</p></section>}
         <section className="hsg-section" aria-labelledby="projects-heading">
-          <h2 id="projects-heading">Projects</h2>
+          <h2 id="projects-heading" className={typography.sectionTitle}>Projects</h2>
           {partner.projects.length > 0 ? (
             <ul className="pp-rows">
               {partner.projects.map((p) => (

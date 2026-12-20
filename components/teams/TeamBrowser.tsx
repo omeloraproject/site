@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { LuSearch as Search, LuCheck as Check } from "react-icons/lu";
 import type { TeamCard as TeamCardData } from "@/lib/teams";
-import { textColor, typography } from "@/styles/typography";
+import { SearchInput, SegmentedControl, FilterToolbar, EmptyState } from "@omelora/sunrise";
 import { TeamCard } from "./TeamCard";
 
 
@@ -18,54 +17,35 @@ export function TeamBrowser({ teams, types }: { teams: TeamCardData[]; types: re
   });
   return (
     <div>
-      <div className="act-tools">
-        <div className="act-search">
-          <label htmlFor="team-search" className="act-sr">
-            Search teams
-          </label>
-          <Search aria-hidden />
-          <input
-            id="team-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search teams"
-            autoComplete="off"
+      <FilterToolbar count={
+        <span aria-live="polite">
+          {shown.length} {shown.length === 1 ? "team" : "teams"}
+        </span>
+      }>
+        <SearchInput
+          id="team-search"
+          aria-label="Search teams"
+          variant="rounded"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search teams"
+          autoComplete="off"
+        />
+        <div role="group" aria-label="Filter teams">
+          <SegmentedControl
+            options={[
+              { label: "All", value: "" },
+              ...types.map((t) => ({ label: t, value: t })),
+            ]}
+            value={type}
+            onValueChange={(value) => setType(type === value ? "" : value)}
+            variant="pill"
           />
         </div>
-
-        <div className="act-filters" role="group" aria-label="Filter teams">
-          <button
-            type="button"
-            className="act-filter"
-            aria-pressed={!type}
-            onClick={() => setType("")}
-          >
-            {!type && <Check aria-hidden />}
-            All
-          </button>
-
-          {types.map((t) => (
-            <button
-              key={t}
-              type="button"
-              className="act-filter"
-              aria-pressed={type === t}
-              onClick={() => setType(type === t ? "" : t)}
-            >
-              {type === t && <Check aria-hidden />}
-              {t}
-            </button>
-          ))}
-        </div>
-
-        <p className="act-count" aria-live="polite">
-          {shown.length} {shown.length === 1 ? "team" : "teams"}
-        </p>
-      </div>
+      </FilterToolbar>
 
       {shown.length === 0 ? (
-        <p className={`${typography.metadata} mt-6 rounded-xl border-2 border-dashed border-border p-6 ${textColor.secondary}`}>No Teams match your search.</p>
+        <EmptyState description="No teams match your search." />
       ) : (
         <ul className="oh-projects is-four" style={{ marginTop: "1.25rem" }}>
           {shown.map((team) => <TeamCard key={team.id} team={team} />)}

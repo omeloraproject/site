@@ -42,7 +42,7 @@ export function SignUpCard({
         {recent.length > 0 && (
           <>
             <hr />
-            <h2>Recent sign ups</h2>
+            <h2 className={typography.sectionTitle}>Recent sign ups</h2>
             <ul className="act-recent">
               {recent.map(r => (
                 <li key={r.id}>

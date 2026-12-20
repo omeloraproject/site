@@ -1,4 +1,4 @@
-import { PublicPageHeader } from "@omelora/sunrise";
+import { PublicPageHeader, buttonClasses, typography } from "@omelora/sunrise";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getActivities, getPeopleByIds, getProjectLinks, formatShortDate, type Activity } from "@/lib/activities";
@@ -77,9 +77,9 @@ export default async function ActivitiesPage() {
 
         {submitUrl && (
           <section className="act-submit" aria-labelledby="act-submit-title">
-            <h2 id="act-submit-title">Have an opportunity to share?</h2>
+            <h2 id="act-submit-title" className={typography.sectionTitle}>Have an opportunity to share?</h2>
             <p>Tell us about a volunteer opportunity for students. We review every listing before it goes up.</p>
-            <a href={submitUrl} target="_blank" rel="noopener noreferrer">Submit an opportunity</a>
+            <a href={submitUrl} className={buttonClasses({ variant: "outline" })} target="_blank" rel="noopener noreferrer">Submit an opportunity</a>
           </section>
         )}
       </div>

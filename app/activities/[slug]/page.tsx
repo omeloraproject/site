@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@omelora/sunrise";
 import { PageTitle, Badge, typography } from "@omelora/sunrise";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -112,9 +113,13 @@ export default async function ActivityPage({ params }: Props) {
   }
 
   return (
-    <main className="act">
+    <>
+      <Breadcrumbs items={[
+        { label: "Activities", href: "/activities" },
+        { label: activity.title },
+      ]} />
+      <main className="act">
       <div className="act-wrap act-detail">
-        <Link href="/activities" className="act-back">← All activities</Link>
         <div className="act-detail-grid">
           <article>
             <PageTitle>{activity.title}</PageTitle>
@@ -145,7 +150,7 @@ export default async function ActivityPage({ params }: Props) {
             {activity.description && <p className={`act-body ${typography.body}`}>{linkify(activity.description)}</p>}
             {steps.length > 0 && (
               <section className={`act-steps ${typography.body}`} aria-labelledby="act-steps-title">
-                <h2 id="act-steps-title">Instructions</h2>
+                <h2 id="act-steps-title" className={typography.sectionTitle}>Instructions</h2>
                 <ol>
                   {steps.map((s, i) => (
                     <li key={i}>
@@ -179,5 +184,6 @@ export default async function ActivityPage({ params }: Props) {
         </div>
       </div>
     </main>
+    </>
   );
 }

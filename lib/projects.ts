@@ -18,6 +18,7 @@ export type ProjectPhoto = { id: string; src: string; thumb: string; width: numb
 
 type ProjectFields = {
   "Project Name"?: string;
+  Slug?: string;
   Status?: string;
   "Linked Center"?: string[];
   Thumbnail?: Attachment[];
@@ -114,6 +115,14 @@ export function buildProjectSlug(name: string, id: string): string {
   return part ? `${part}-${id}` : id;
 }
 
+function canonicalProjectSlug(fields: ProjectFields, id: string): string {
+  const stored = fields.Slug?.trim();
+  if (stored && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(stored)) {
+    return stored;
+  }
+  return buildProjectSlug(fields["Project Name"]?.trim() || "Project", id);
+}
+
 function firstName(name: string) {
   return name === "Anonymous" ? "Anonymous" : name.split(/\s+/)[0] || "Someone";
 }
@@ -144,15 +153,32 @@ export function countryFromLocation(location: string | null | undefined): string
 }
 
 export async function getProjectBySlug(slug: string): Promise<ProjectPage | null> {
-  const id = extractRecordIdFromSlug(slug);
-  if (!id) return null;
-  const record = await getRecord<ProjectFields>("Projects", id);
-  if (!record) return null;
+  const legacyId = extractRecordIdFromSlug(slug);
+  let record = legacyId
+    ? await getRecord<ProjectFields>("Projects", legacyId)
+    : null;
+
+  if (!record) {
+    const records = await listAllRecords<ProjectFields>("Projects", {
+      filterByFormula: `OR(${PUBLIC_STATUSES.map(s => `{Status}='${s}'`).join(",")})`,
+    });
+
+    const matches = records.filter(r =>
+      canonicalProjectSlug(r.fields, r.id) === slug
+    );
+
+    if (matches.length !== 1) return null;
+    record = matches[0];
+  }
+
+  if (!PUBLIC_STATUSES.includes(record.fields.Status?.trim() ?? "")) return null;
+
+  const id = record.id;
   const f = record.fields;
   const centerId = f["Linked Center"]?.[0];
   const activityIds = f["Linked Activities"] ?? [];
   const [center, allDonations, activityRecords] = await Promise.all([
-    centerId ? getRecord<PartnerFields>("Partners", centerId) : Promise.resolve(null),
+    centerId ? getRecord<PartnerFields>("Partnerships", centerId) : Promise.resolve(null),
     fetchAllDonations(),
     activityIds.length
       ? listAllRecords<ActivityFields>("Activities", {
@@ -181,7 +207,7 @@ export async function getProjectBySlug(slug: string): Promise<ProjectPage | null
 
   return {
     id,
-    slug: buildProjectSlug(name, id),
+    slug: canonicalProjectSlug(f, id),
     name,
     cardSummary: f.Summary?.trim() || null,
     photos: photosFrom(f.Thumbnail),
@@ -243,7 +269,7 @@ type ProjectRecord = { id: string; createdTime: string; fields: ProjectFields };
 async function loadSharedData() {
   const [donations, partners] = await Promise.all([
     fetchAllDonations(),
-    listAllRecords<PartnerFields>("Partners"),
+    listAllRecords<PartnerFields>("Partnerships"),
   ]);
   return { donations, partners: new Map(partners.map((p) => [p.id, p.fields])) };
 }
@@ -256,7 +282,7 @@ function toSummary(record: ProjectRecord, data: Awaited<ReturnType<typeof loadSh
   const centerLocation = center?.Location?.trim() || null;
   return {
     id: record.id,
-    slug: buildProjectSlug(name, record.id),
+    slug: canonicalProjectSlug(record.fields, record.id),
     name,
     summary: record.fields["Project Summary"]?.trim() || null,
     imageUrl: image(record.fields.Thumbnail),
