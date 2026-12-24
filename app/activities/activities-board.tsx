@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Org } from "@omelora/sunrise/org-link";
 import { OrgLink } from "@/components/org-link";
-import { avatarColor } from "@/lib/avatar";
+import { iconColor } from "@omelora/sunrise/org-link";
 
 export type BoardListing = {
   id: string;
@@ -74,7 +74,7 @@ function Row({ l }: { l: BoardListing }) {
             {l.avatars.length > 0 && (
               <span className="act-avatars" aria-hidden>
                 {l.avatars.map((a) => (
-                  <span key={a.id} className={avatarColor(a.id)}>{a.initials}</span>
+                  <span key={a.id} style={{ background: iconColor(a.id) }}>{a.initials}</span>
                 ))}
                 {l.signUps > l.avatars.length && <span className="is-more">…</span>}
               </span>
