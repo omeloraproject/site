@@ -25,6 +25,8 @@ type ActivityFields = {
   "Linked Claims"?: string[];
   "Linked Projects"?: string[];
   "Completion Workflow"?: string;
+  Languages?: string[];
+  "Application URL"?: string;
 };
 
 type ClaimFields = {
@@ -57,6 +59,10 @@ export type Activity = {
   variableHours: boolean;
   startDate: string | null;
   endDate: string | null;
+  /** Languages someone needs besides English. */
+  languages: string[];
+  /** The partner has its own application. The link itself stays in Bridge. */
+  needsApplication: boolean;
   slotsTotal: number;
   slotsFilled: number;
   /** Projects this activity supports. */
@@ -71,6 +77,7 @@ export type PublicPerson = { id: string; firstName: string; lastName: string; in
 const ACTIVITY_FIELDS = [
   "Activity Name", "Track", "Type", "Status", "Location", "Description", "Instructions", "Category",
   "Slots Max", "Hours Value", "Start Date", "End Date", "Opportunity Source", "Linked Partnerships", "Linked Claims", "Linked Projects", "Completion Workflow",
+  "Languages", "Application URL",
 ] as const;
 
 function strings(value: unknown): string[] {
@@ -84,6 +91,16 @@ function formatOf(type: string, location: string): Activity["format"] {
   if (/\bin[ -]person\b/i.test(type)) return "In person";
   if (location && !/^(tbd|tba|n\/a)$/i.test(location)) return "In person";
   return null;
+}
+
+/** "Nepali - NE" reads as "Nepali". */
+const languageName = (value: string) => value.replace(/\s+-\s+[A-Z-]+$/, "").trim();
+
+/** The due date is a whole day, so an activity stays open until that day has ended everywhere (UTC-12). */
+export function isPastDue(endDate: string | null, now = Date.now()): boolean {
+  const day = endDate?.slice(0, 10);
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  return day < new Date(now - 12 * 3600_000).toISOString().slice(0, 10);
 }
 
 export function isOccupyingClaim(status: string): boolean {
@@ -132,11 +149,13 @@ function mapActivity(record: { id: string; fields: ActivityFields }, claims: Cla
     hours: typeof f["Hours Value"] === "number" ? f["Hours Value"] : 0,
     startDate: f["Start Date"]?.trim() || null,
     endDate: f["End Date"]?.trim() || null,
+    languages: strings(f.Languages).map(languageName).filter((l) => l && l !== "English"),
+    needsApplication: source === "partnership" && !!f["Application URL"]?.trim(),
     slotsTotal,
     slotsFilled: signUpIds.length,
     projectIds: strings(f["Linked Projects"]),
     signUpIds,
-    status: raw === "closed" ? "closed" : isFull ? "full" : "open",
+    status: raw === "closed" || isPastDue(f["End Date"] ?? null) ? "closed" : isFull ? "full" : "open",
   };
 }
 
@@ -170,7 +189,7 @@ export const getActivities = unstable_cache(
     const claims = claimRecords.map(mapClaim);
     return records.map((r) => mapActivity(r, claims)).filter((a): a is Activity => !!a);
   },
-  ["public-activities-v5"],
+  ["public-activities-v6"],
   { revalidate: 300 },
 );
 
@@ -263,4 +282,3 @@ export function formatShortDate(iso: string | null): string | null {
 }
 
 export const BRIDGE_URL = process.env.NEXT_PUBLIC_BRIDGE_URL || "https://bridge.omelora.org";
-export const APPLY_URL = "https://form.fillout.com/t/2VfsyEfiduus";

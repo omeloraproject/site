@@ -36,7 +36,7 @@ export default function SiteFooter() {
       <div className="om-footer-top">
         <div className="om-footer-brand">
           <Logo href="/" />
-          <p>Students breaking barriers in education, one learning center at a time.</p>
+          <p>Young people working together so everyone can learn.</p>
           <a href="mailto:contact@omelora.org">contact@omelora.org</a>
           <ul className="om-footer-social" aria-label="Omelora on social media">
             {social.map((s) => (

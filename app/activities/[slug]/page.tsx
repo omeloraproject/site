@@ -3,9 +3,10 @@ import { PageTitle, Badge, typography } from "@omelora/sunrise";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getActivityBySlug, getPeopleByIds, getProjectLinks, formatShortDate, shortName, BRIDGE_URL } from "@/lib/activities";
+import { getActivityBySlug, getPeopleByIds, getProjectLinks, formatShortDate, isPastDue, shortName, BRIDGE_URL } from "@/lib/activities";
 import { getPartnershipsById } from "@/lib/partners";
 import { OrgLink } from "@/components/org-link";
+import { isPartnerRun } from "@/lib/volunteering";
 import { SignUpCard } from "./sign-up-card";
 import "../activities.css";
 
@@ -94,14 +95,16 @@ export default async function ActivityPage({ params }: Props) {
     projects[id] ? [projects[id]] : []
   );
 
+  const byPartner = isPartnerRun(activity) && partners.length > 0;
+
   const deadline = formatShortDate(activity.endDate);
   const facts = [
     activity.format === "In person" && activity.location ? `In person, ${activity.location}` : activity.format,
     activity.category,
-    activity.track,
-    activity.source === "Internal" ? "Community" : activity.source,
+    activity.languages.length ? `Needs ${activity.languages.join(" or ")}` : null,
     activity.variableHours ? "Variable hours" : activity.hours > 0 ? `${activity.hours} ${activity.hours === 1 ? "hour" : "hours"}` : null,
-    deadline ? `Due ${deadline}` : "Ongoing",
+    deadline ? `${isPastDue(activity.endDate) ? "Was due" : "Due"} ${deadline}` : "Ongoing",
+    activity.needsApplication ? "Application needed" : null,
   ].filter(Boolean) as string[];
 
   // Group steps, with each sample block under the step before it.
@@ -123,7 +126,10 @@ export default async function ActivityPage({ params }: Props) {
         <div className="act-detail-grid">
           <article>
             <PageTitle>{activity.title}</PageTitle>
-            {partners.length > 0 && <p className="act-host act-orgs">{partners.map((org) => <OrgLink key={org.id} org={org} />)}</p>}
+            <p className="act-host act-orgs">
+              <span>{byPartner ? "Run by" : partners.length ? "Run by Omelora for" : "Run by Omelora"}</span>
+              {partners.map((org) => <OrgLink key={org.id} org={org} />)}
+            </p>
             {facts.length > 0 && (
               <ul className="act-facts" aria-label="Details">
                 {facts.map((f) => <li key={f}><Badge variant="outline">{f}</Badge></li>)}
@@ -142,9 +148,8 @@ export default async function ActivityPage({ params }: Props) {
             )}
             {!activity.endDate && activity.status !== "closed" && (
               <p className={`act-body ${typography.body}`}>
-                This is an ongoing volunteer opportunity.
-                Register once and submit additional service hours
-                through Bridge as you complete your work.
+                This one is ongoing. Sign up once, then send in your
+                hours through Bridge as you go.
               </p>
             )}
             {activity.description && <p className={`act-body ${typography.body}`}>{linkify(activity.description)}</p>}
@@ -177,9 +182,9 @@ export default async function ActivityPage({ params }: Props) {
             slotsTotal={activity.slotsTotal}
             recent={recent}
             bridgeHref={`${BRIDGE_URL}/start/${activity.id}`}
-            note={activity.source === "Partnership"
-              ? "Register in Bridge to access the application and track your volunteer work."
-              : "Register and submit your completed work in Bridge."}
+            note={isPartnerRun(activity)
+              ? `Sign up in Bridge to get the application and keep track of your work. ${byPartner ? partners.map((p) => p.name).join(" and ") : "The partner"} chooses and trains its own volunteers, so signing up doesn't guarantee a spot.`
+              : "Sign up in Bridge, then send in your work there when it's done."}
           />
         </div>
       </div>

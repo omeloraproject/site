@@ -17,7 +17,7 @@ export function SiteSchema() {
       logo: LOGO_URL,
       email: "contact@omelora.org",
       description:
-        "Omelora is a youth-led nonprofit project breaking barriers in education. We find what keeps students at learning centers from learning, build a fix, and rally student clubs to fund it.",
+        "Omelora is a youth-led nonprofit project breaking barriers in education. Student clubs raise money, volunteers give their time, and learning centers get what their students need.",
       sameAs,
     },
     { "@context": "https://schema.org", "@type": "WebSite", name: "Omelora", url: "https://www.omelora.org" },

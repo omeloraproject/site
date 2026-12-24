@@ -29,8 +29,8 @@ export default function BridgePage() {
         <section>
           <h2>If you volunteer</h2>
           <ul>
-            <li>Find an activity and sign up for it.</li>
-            <li>Log your hours and keep a record of them.</li>
+            <li>Sign up for an activity run by Omelora or one of our partners.</li>
+            <li>Send in your work, and see your hours once we&apos;ve checked them.</li>
           </ul>
           <p><Link href="/volunteer">How to volunteer</Link></p>
         </section>

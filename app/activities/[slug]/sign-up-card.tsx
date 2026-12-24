@@ -1,4 +1,6 @@
 import { Card, typography, buttonClasses } from "@omelora/sunrise";
+import Link from "next/link";
+import { JOIN_PATH } from "@/lib/volunteering";
 import { iconColor } from "@omelora/sunrise/org-link";
 
 export function SignUpCard({
@@ -20,7 +22,7 @@ export function SignUpCard({
         ? `${Math.min(slotsFilled, slotsTotal)} of ${slotsTotal} spots filled`
         : slotsFilled > 0
           ? `${slotsFilled} signed up`
-          : "Open to everyone";
+          : "Be the first to join";
 
   return (
     <aside className="act-side-wrap" aria-labelledby="act-side-title">
@@ -37,8 +39,9 @@ export function SignUpCard({
         <p className="act-note">
           {status === "open"
             ? note || "Sign in to Bridge to register for this activity."
-            : "Already registered? View your activity in Bridge."}
+            : "Already signed up? You can still open it in Bridge."}
         </p>
+        {status === "open" && <p className="act-note">New to Omelora? <Link href={JOIN_PATH}>Join as a volunteer</Link> first.</p>}
         {recent.length > 0 && (
           <>
             <hr />

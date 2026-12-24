@@ -108,3 +108,12 @@
   .st-doc section { padding-top: 1.25rem; }
   .st-doc h2, .st-doc h3 { break-after: avoid; }
 }
+
+/* Volunteer page */
+.st-note { margin-top: 1rem; font-size: 1rem; color: var(--sr-text-soft); }
+.st-intro.is-first { margin-top: 0; }
+.st-sub { font-size: 1.125rem; font-weight: 600; line-height: 1.3; letter-spacing: -.02em; }
+.st-small { margin: .3rem 0 1rem; line-height: 1.55; color: var(--sr-text-soft); }
+.st-empty { padding: 1rem 0; border-top: 1px solid var(--sr-line); line-height: 1.6; color: var(--sr-text-soft); }
+.st-join { padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 20px; background: var(--sr-sky-tint); }
+.st-join p { max-width: 42rem; margin-top: .75rem; font-size: 1.0625rem; line-height: 1.65; color: var(--sr-text-soft); }

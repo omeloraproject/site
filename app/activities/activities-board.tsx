@@ -17,12 +17,13 @@ export type BoardListing = {
   partnerOrgs: Org[];
   source: "Project" | "Partnership" | "Internal" | null;
   category: string | null;
-  track: string | null;
   format: "From home" | "In person" | null;
   location: string | null;
   hours: number;
   variableHours: boolean;
   deadline: string | null;
+  languages: string[];
+  needsApplication: boolean;
   description: string | null;
   supports: { name: string; href: string }[];
   keywords: string;
@@ -32,28 +33,29 @@ export type BoardListing = {
 
 const SOURCES = [
   { label: "All", value: "" },
-  { label: "Projects", value: "Project" },
-  { label: "Partnerships", value: "Partnership" },
-  { label: "Community", value: "Internal" },
+  { label: "Run by Omelora", value: "omelora" },
+  { label: "Run by partners", value: "partner" },
 ] as const;
 
 type Format = "From home" | "In person";
 
 function Row({ l }: { l: BoardListing }) {
+  const byPartner = l.source === "Partnership" && l.partnerOrgs.length > 0;
+  const orgs = l.partnerOrgs.map((org, i) => <span key={org.id}>{i > 0 && ", "}<OrgLink org={org} /></span>);
   const meta = [
     l.format === "In person" && l.location ? `In person, ${l.location}` : l.format,
     l.category,
-    l.track,
-    SOURCES.find((source) => source.value === l.source)?.label,
+    l.languages.length ? `Needs ${l.languages.join(" or ")}` : null,
     l.variableHours ? "Variable hours" : l.hours > 0 ? `${l.hours} ${l.hours === 1 ? "hour" : "hours"}` : null,
     l.deadline ? `Due ${l.deadline}` : "Ongoing",
+    l.needsApplication ? "Application needed" : null,
   ].filter(Boolean) as string[];
   return (
     <li className="act-row">
       <div className="act-row-main">
         <h3 className={typography.cardTitle}>{l.title}</h3>
         <p className="act-meta">
-          {l.partnerOrgs.map((org) => <span key={org.id}><OrgLink org={org} /></span>)}
+          <span>{byPartner ? <>Run by {orgs}</> : orgs.length ? <>Run by Omelora for {orgs}</> : "Run by Omelora"}</span>
           {meta.map((m) => <span key={m}>{m}</span>)}
         </p>
         {l.supports.length > 0 && (
@@ -94,37 +96,34 @@ export function ActivitiesBoard({ listings }: { listings: BoardListing[] }) {
   const [query, setQuery] = useState("");
   const [source, setSource] = useState("");
   const [category, setCategory] = useState("");
-  const [track, setTrack] = useState("");
+  const [timing, setTiming] = useState("");
 
   const categories = [...new Set(
     listings.flatMap((l) => l.category ? [l.category] : [])
   )].sort();
 
-  const tracks = [...new Set(
-    listings.flatMap((l) => l.track ? [l.track] : [])
-  )].sort();
   const [format, setFormat] = useState<Format | null>(null);
 
 
   const shown = useMemo(() => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return listings.filter((l) => {
-      if (source && l.source !== source) return false;
+      if (source && (l.source === "Partnership" ? "partner" : "omelora") !== source) return false;
       if (category && l.category !== category) return false;
-      if (track && l.track !== track) return false;
+      if (timing && (l.deadline ? "due" : "ongoing") !== timing) return false;
       if (format && l.format !== format) return false;
       const text = `${l.title} ${l.host} ${l.partners ?? ""} ${l.description ?? ""} ${l.supports.map((p) => p.name).join(" ")} ${l.keywords}`.toLowerCase();
       return words.every((w) => text.includes(w));
     });
-  }, [listings, query, format, source, category, track]);
+  }, [listings, query, format, source, category, timing]);
 
-  const filtered = !!(query.trim() || format || source || category || track);
+  const filtered = !!(query.trim() || format || source || category || timing);
   const reset = () => {
     setQuery("");
     setFormat(null);
     setSource("");
     setCategory("");
-    setTrack("");
+    setTiming("");
   };
 
   return (
@@ -144,7 +143,7 @@ export function ActivitiesBoard({ listings }: { listings: BoardListing[] }) {
           placeholder="Search activities"
           autoComplete="off"
         />
-        <div role="group" aria-label="Opportunity source">
+        <div role="group" aria-label="Who runs it">
           <SegmentedControl
             options={SOURCES}
             value={source}
@@ -176,14 +175,13 @@ export function ActivitiesBoard({ listings }: { listings: BoardListing[] }) {
           </Select>
 
           <Select
-            aria-label="Track"
-            value={track}
-            onChange={(e) => setTrack(e.target.value)}
+            aria-label="Timing"
+            value={timing}
+            onChange={(e) => setTiming(e.target.value)}
           >
-            <option value="">All tracks</option>
-            {tracks.map((value) => (
-              <option key={value} value={value}>{value}</option>
-            ))}
+            <option value="">Any timing</option>
+            <option value="due">Has a due date</option>
+            <option value="ongoing">Ongoing</option>
           </Select>
 
 
