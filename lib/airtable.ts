@@ -12,7 +12,7 @@
  * store them as first-class fields.
  */
 
-const AIRTABLE_API_URL = "https://api.airtable.com/v0";
+const AIRTABLE_API_URL = process.env.AIRTABLE_API_URL || "https://api.airtable.com/v0";
 
 function getConfig() {
   const apiKey = process.env.AIRTABLE_API_KEY;
@@ -266,6 +266,8 @@ export interface DonationFields {
   Source?: string;
   Slug?: string;
   "Givebutter Transaction ID"?: string;
+  /** Set when Givebutter reports a refund. The Status stays Verified. */
+  "Refunded At"?: string;
   "Donor Email"?: string;
   Items?: string;
   "Linked Project"?: string[];
@@ -336,7 +338,7 @@ function mapDonationRecord(record: {
     donorName,
     donationDate,
     comment: record.fields.Comment?.trim() || null,
-    status: record.fields.Status ?? null,
+    status: record.fields["Refunded At"] ? "Refunded" : record.fields.Status ?? null,
     slug: record.fields.Slug?.trim() || null,
     personId: record.fields["Linked Person"]?.[0] ?? null,
     donorEmail: record.fields["Donor Email"]?.trim().toLowerCase() || null,
