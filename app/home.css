@@ -1,10 +1,3 @@
-.home-section { padding: 1rem 0 4rem; background: var(--white); }
-.home-wide {
-  max-width: var(--sr-layout-content-max);
-  margin: 0 auto;
-  padding: 0 var(--sr-layout-gutter);
-}
-
 /* Projects */
 
 /* Team: big round photos, heavy names, Read bio pill */
@@ -103,19 +96,4 @@
   line-height: 1;
   color: #4a4a4a;
   cursor: pointer;
-}
-
-/* Programs */
-.home-programs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); max-width: 800px; margin-inline: auto; }
-.home-program { display: block; color: var(--sr-ink); text-decoration: none; }
-.home-program-img { position: relative; width: 100%; aspect-ratio: 3 / 2; border-radius: 16px; overflow: hidden; background: var(--sr-surface); }
-.home-program-title { margin-top: 1rem; font-size: 1.25rem; font-weight: 600; line-height: 1.2; letter-spacing: -.025em; }
-.home-program-body { margin-top: .4rem; font-size: 1rem; line-height: 1.65; color: var(--sr-text-soft); }
-.home-program-cta { display: inline-block; margin-top: .75rem; font-weight: 600; color: var(--sr-blue); }
-.home-program:hover .home-program-cta { text-decoration: underline; }
-.home-program:focus-visible { outline: 3px solid var(--sr-blue); outline-offset: 6px; border-radius: 20px; }
-
-@media (max-width: 768px) {
-  .home-section { padding: 2rem 0 3.5rem; }
-  .home-programs { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
 }

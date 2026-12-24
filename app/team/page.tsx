@@ -10,7 +10,7 @@ import "../site-pages.css";
 export const metadata: Metadata = {
   alternates: { canonical: "/team" },
   title: "Our Leadership | Omelora",
-  description: "Meet the youth leaders who run Omelora's programs, chapters and partnerships.",
+  description: "Meet the youth leaders who run Omelora's projects, volunteering and partnerships.",
 };
 
 // Errors are caught outside the cache, so one failed read doesn't leave the page empty for five minutes.

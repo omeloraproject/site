@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { buttonClasses, Lead } from "@omelora/sunrise";
@@ -8,9 +9,13 @@ import { HowItWorks } from "@/components/how-it-works";
 import { ImpactStrip } from "@/components/impact-strip";
 import { PartnerLogos } from "@/components/partner-logos";
 import { ProjectCard, type CardTeam } from "@/components/project-card";
+import { VolunteerKinds } from "@/components/volunteer-kinds";
+import { getActivities } from "@/lib/activities";
+import { readableLocation } from "@/lib/orgs";
 import { getPublicProjects, type ProjectSummary } from "@/lib/projects";
 import { SPONSOR } from "@/lib/sponsor";
 import { getPublicParticipations } from "@/lib/teams";
+import { openActivities } from "@/lib/volunteering";
 import "./project-home.css";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -46,18 +51,20 @@ async function Projects() {
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const [projects, activities] = await Promise.all([projectsData().catch(() => []), getActivities().catch(() => null)]);
+  const places = [...new Set(projects.filter((p) => p.status === "Active" || p.status === "Completed").flatMap((p) => readableLocation(p.centerLocation) ?? []))];
   return (
     <main className="oh">
       <section className="oh-hero">
         <Places side="left" places={PLACES.slice(0, 2)} />
         <div className="oh-copy">
           <h1 className="sr-display">We break barriers <em>in education</em></h1>
-          <Lead>We find what keeps students at a learning center from learning. Then we build a fix, rally advocacy clubs on <Link href="/bridge">Bridge</Link> to fund it, and bring it to the center.</Lead>
+          <Lead>Everyone should be able to learn. We bring young people together to make that happen: clubs raise money, volunteers give their time, and learning centers get what their students need.</Lead>
           <div className="oh-actions">
             <Link className="oh-scenic is-sun" href="/clubs">Fundraise with your club</Link>
-            <Link className={buttonClasses({ variant: "outline" })} href="/projects">Projects</Link>
-            <Link className={buttonClasses({ variant: "outline" })} href="/teams">Teams</Link>
+            <Link className={buttonClasses({ variant: "outline" })} href="/volunteer">Volunteer</Link>
+            <Link className={buttonClasses({ variant: "outline" })} href="/projects">See our projects</Link>
             <Link className="oh-scenic is-snow" href="/holiday-service-challenge-2026">Holiday Service Challenge 2026</Link>
           </div>
         </div>
@@ -65,13 +72,29 @@ export default function Home() {
         <PartnerLogos />
       </section>
 
-      <HowItWorks />
+      <HowItWorks places={places} />
 
       <section className="oh-impact" aria-label="Impact">
         <ImpactStrip />
       </section>
 
       <p className="oh-nonprofit">Omelora is run by students. {SPONSOR.name} ({SPONSOR.knownAs}), a 501(c)(3) nonprofit, is legally responsible for our money. EIN {SPONSOR.ein}. <Link href="/fiscal-sponsorship">How our money works</Link></p>
+
+      <section className="oh-vol" aria-labelledby="volunteer-heading">
+        <figure>
+          <div className="oh-vol-img"><Image src="/imgs/how-equip.jpg" alt="Volunteers setting out food on a table at a drive" fill sizes="(max-width: 820px) 100vw, 420px" /></div>
+          <figcaption>Volunteers at a drive in Houston</figcaption>
+        </figure>
+        <div>
+          <h2 id="volunteer-heading">Give your time. Expand access to education.</h2>
+          <p>You don&apos;t need a club, and you don&apos;t need money. Choose something you&apos;d like to do, often from home, and we&apos;ll help you get started.</p>
+          <VolunteerKinds open={activities && openActivities(activities)} short />
+          <div className="oh-vol-actions">
+            <Link className={buttonClasses()} href="/activities">See what&apos;s open</Link>
+            <Link className={buttonClasses({ variant: "outline" })} href="/volunteer">How volunteering works</Link>
+          </div>
+        </div>
+      </section>
 
       <section className="oh-gallery" id="projects" aria-labelledby="projects-heading">
         <header className="oh-heading"><h2 id="projects-heading">Projects</h2><Link href="/projects">View all projects</Link></header>

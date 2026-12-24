@@ -2,27 +2,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 const STEPS = [
-  { title: "Learn", img: "/imgs/how-mobilize.jpg", alt: "Omelora chapter members together at school", text: "We ask learning centers what their students need." },
-  // Previous Solve photo, kept to switch back: img "/imgs/how-equip.jpg", alt "Volunteers running a supply drive table".
-  { title: "Solve", img: "/imgs/how-solve-unicef.jpg", alt: "UNICEF club members at a fundraising table", text: "We plan a project, and clubs raise the money." },
-  { title: "Deliver", img: "/imgs/how-support.jpg", alt: "Children at a partner learning center", text: "We bring it to the center and show you the results." },
-];
-
-const WHY = [
-  { title: "We find the barrier", text: "We work with learning centers to find the exact problems that keep their students from learning." },
-  { title: "We build a solution", text: "For each problem, we design a project that fixes it." },
-  { title: "Clubs fund it", text: "Advocacy clubs rally their schools and communities to raise the money for each project." },
-  { title: "We deliver it", text: "We use the funds to bring the solution to the learning center." },
+  { title: "Listen", img: "/imgs/uganda.jpg", at: "50% 40%", alt: "A full classroom in Uganda, with two visitors talking to students at the front", text: "We work with schools, learning centers and educational organizations to understand what students need and what's standing in their way." },
+  { title: "Rally", img: "/imgs/how-solve-unicef.jpg", at: "50% 48%", alt: "Four Columbia UNICEF members behind their fundraising table", text: "Student clubs come together to raise money for projects that provide books, computers, internet access and other essential learning resources." },
+  { title: "Volunteer", img: "/imgs/proof/martina-book-boxes.webp", at: "50% 50%", alt: "Donated children's books sorted into open boxes", text: "Young people give their time and skills to support educational programs, create learning materials and help more students access learning opportunities." },
+  { title: "Deliver", img: "/imgs/proof/lab-students-with-laptops.webp", at: "50% 55%", alt: "Two rows of students in uniform in Nigeria, the front row holding laptops", text: "Together with our partners, we put these contributions to work, bringing educational resources and opportunities to the communities that need them." },
 ];
 
 const TABS = ["why", "how", "where"] as const;
 type Tab = (typeof TABS)[number];
 
-/** How it works: a Why / How / Where switch that opens on How. */
-export function HowItWorks() {
+const Panel = ({ img, at, alt, title, children }: { img: string; at: string; alt: string; title: string; children: ReactNode }) => (
+  <div className="oh-panel">
+    <div className="oh-panel-img"><Image src={img} alt={alt} fill sizes="(max-width: 700px) 100vw, 400px" style={{ objectPosition: at }} /></div>
+    <div className="oh-panel-copy"><h2>{title}</h2>{children}</div>
+  </div>
+);
+
+/** How it works: a Why / How / Where switch that opens on How. `places` are the towns with a project, past or current. */
+export function HowItWorks({ places }: { places: string[] }) {
   const [tab, setTab] = useState<Tab>("how");
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   /** Left and right arrows move between tabs, as screen reader users expect. */
@@ -43,33 +43,37 @@ export function HowItWorks() {
       </div>
 
       <div className="oh-tabpanel" role="tabpanel" id={`hiw-panel-${tab}`} aria-labelledby={`hiw-tab-${tab}`}>
-        {tab === "how" && (
-          <ul className="oh-howrow">
-            {STEPS.map(s => (
-              <li key={s.title}>
-                <div className="oh-step-img"><Image src={s.img} alt={s.alt} fill sizes="(max-width: 700px) 96px, 300px" /></div>
-                <div><h3>{s.title}</h3><p>{s.text}</p></div>
-              </li>
-            ))}
-          </ul>
-        )}
-        {tab === "how" && <p className="oh-advisors">Advisor or parent? <Link href="/advisors">How the money works</Link></p>}
-
         {tab === "why" && (
-          <div className="oh-panelbox">
-            <p className="oh-panel-lead">We break barriers in education, one learning center at a time.</p>
-            <ol className="oh-why">
-              {WHY.map((w, i) => <li key={w.title}><span>{i + 1}</span><div><h3>{w.title}</h3><p>{w.text}</p></div></li>)}
-            </ol>
+          <Panel img="/imgs/proof/martina-books.webp" at="50% 60%" alt="About fifty children and staff at an orphanage in Nigeria, holding up books" title="Opportunity begins with education.">
+            <p>Every young person deserves the resources, technology and support they need to learn. We&apos;re bringing young people together to help make that possible.</p>
             <Link className="oh-panel-link" href="/about">Read our story</Link>
-          </div>
+          </Panel>
+        )}
+
+        {tab === "how" && (
+          <>
+            <h2 className="oh-how-title">Together, we make education more accessible.</h2>
+            <ul className="oh-howrow">
+              {STEPS.map(s => (
+                <li key={s.title}>
+                  <div className="oh-step-img"><Image src={s.img} alt={s.alt} fill sizes="(max-width: 560px) 100vw, (max-width: 960px) 50vw, 260px" style={{ objectPosition: s.at }} /></div>
+                  <div><h3>{s.title}</h3><p>{s.text}</p></div>
+                </li>
+              ))}
+            </ul>
+            <p className="oh-advisors">Advisor or parent? <Link href="/advisors">How the money works</Link></p>
+          </>
         )}
 
         {tab === "where" && (
-          <div className="oh-panelbox">
-            <p>Clubs and teams organize drives and fundraisers in their own schools and towns. Each one backs a partner learning center&apos;s project, in places like Nigeria, Uganda and Indonesia. What they raise and collect goes to that center.</p>
-            <p className="oh-panel-note">We work with student UNICEF, Rotary and Circle K clubs to get this done.</p>
-          </div>
+          <Panel img="/imgs/how-mobilize.jpg" at="50% 40%" alt="Six Key Club members together at their school" title="Local action. Global opportunity.">
+            <p>We work with learning centers and educational organizations to address barriers within their communities, while connecting young volunteers and partner clubs across borders.</p>
+            <dl className="oh-where">
+              {places.length > 0 && <div><dt>Our projects</dt><dd>{places.join(" · ")}</dd></div>}
+              <div><dt>Our volunteers</dt><dd>People have signed up from 43 US states and 65 countries.</dd></div>
+              <div><dt>Our partners</dt><dd>Some teach online, so what volunteers make with them can reach learners far from our own projects.</dd></div>
+            </dl>
+          </Panel>
         )}
       </div>
     </section>

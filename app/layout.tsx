@@ -13,7 +13,7 @@ const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap"
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 const SITE_DESCRIPTION =
-  "Omelora is a youth-led nonprofit project breaking barriers in education. We find what keeps students at learning centers from learning, build a fix, and rally student clubs to fund it.";
+  "Omelora is a youth-led nonprofit project breaking barriers in education. Student clubs raise money, volunteers give their time, and learning centers get what their students need.";
 
 export const metadata: Metadata = {
   // Absolute base for canonical and social image URLs.
