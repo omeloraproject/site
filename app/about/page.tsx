@@ -6,12 +6,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
   title: "Why We Exist | Omelora",
   description:
-    "How a book drive for an orphanage in Nigeria became Omelora, a youth-led nonprofit helping young people become changemakers in education.",
+    "How a book drive for an orphanage in Nigeria became Omelora, a youth-led nonprofit project helping young people become changemakers in education.",
 };
 
 export default function AboutPage() {
   return (
-    <>
+    <main>
       <PublicPageHeader
   title="Why We Exist"
   description="We rally communities to remove barriers to education."
@@ -43,6 +43,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-    </>
+    </main>
   );
 }
