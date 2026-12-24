@@ -1,7 +1,15 @@
 import { cache } from "react";
+import { BRAND } from "@omelora/sunrise/brand";
 
-/** Where clubs run their fundraisers. Sign-ups on project pages go there too. */
+/** Public fundraiser pages and checkout. */
 export const FUNDRAISE_URL = (process.env.FUNDRAISE_URL ?? "https://fundraise.omelora.org").replace(/\/$/, "");
+
+/** Where clubs register and run everything, and where volunteers sign in. */
+export const BRIDGE_URL = (process.env.BRIDGE_URL ?? BRAND.bridgeUrl).replace(/\/$/, "");
+
+/** The registration page, for one project when there is one. A club's own code skips the search for its name. */
+export const registerUrl = (slug?: string, code?: string) =>
+  `${BRIDGE_URL}/join${slug ? `/${encodeURIComponent(slug)}` : ""}${code && /^[a-zA-Z0-9]{14}$/.test(code) ? `?invite=${code}` : ""}`;
 
 export type ClubOption = { id: string; name: string; location?: string; /** Already signed up for the current project. */ taken: boolean };
 
