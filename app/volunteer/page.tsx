@@ -14,8 +14,8 @@ export default function ProgramsPage() {
   return (
     <>
       <PageHero
-        title="Our Programs"
-        lead="Every program gives young people a real way to bring learning resources to the communities that need them."
+        title="Volunteer with us"
+        lead="Give your time from wherever you are, or start a chapter where you live."
       />
       <section className="home-section">
         <div className="home-wide">
