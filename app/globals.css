@@ -1,31 +1,5 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "Deacon";
-  src: url("/fonts/DeaconTest-Black.otf") format("opentype");
-  font-display: swap;
-}
-
-.ft-deacon {
-  font-family: "Deacon", serif;
-  font-optical-sizing: auto;
-  font-weight: 700;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: "Athletics";
-  src: url("/fonts/Athletics-Medium.otf") format("opentype");
-  font-display: swap;
-}
-
-.ft-athletics {
-  font-family: "Athletics", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 500;
-  font-style: normal;
-}
-
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -33,16 +7,16 @@
 }
 
 :root {
-  --orange:   #f48926; /*rgb(255, 165, 0);*/ /* #ffa503;*/
+  --orange:   var(--sr-orange);
   /* Deep brand (buttons + key surfaces); was --orange-dk */
-  --red:       #f82c4e;
+  --red:       var(--sr-red);
   --cream:    #fff8ed;
   /* Saved for later: the light yellow project page background. Not used right now. */
   --project-yellow: #ffd682;
-  --sky:       #09b5ff;
-  --cyan:      #02baff; /* was --sky-dk */
-  --lime:      #beea88;
-  --pink:      #ff4da1;
+  --sky:       var(--sr-sky);
+  --cyan:      var(--sr-cyan);
+  --lime:      var(--sr-lime);
+  --pink:      var(--sr-pink);
   --white:     #ffffff;
   --offwhite:  #FFF4EE;
   --ink:       #242424;
@@ -77,42 +51,6 @@ section {
   border-bottom: none;
 }
 
-/* ── Alert strip (optional) ── */
-.alertStrip {
-  background: var(--cyan);
-  color: var(--white);
-  padding: 0.3rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  text-align: center;
-}
-.alertInner {
-  max-width: var(--max);
-  margin: 0 auto;
-  padding-left: var(--pad);
-  padding-right: var(--pad);
-  text-align: center;
-}
-.alertText {
-  font-family: "Athletics", sans-serif;
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
-}
-.alertLink {
-  color: inherit;
-  text-decoration: none;
-}
-.alertLink:hover {
-  text-decoration: underline;
-}
-
-/* ── Hero — orange bg, white text ── */
-.heroSection {
-  padding: 7rem 0 4rem;
-  background: var(--orange);
-  color: white;
-}
-.heroHash { color: var(--white); opacity: 0.6; }
-
 .socialBrandIcon {
   flex-shrink: 0;
   display: block;
@@ -121,10 +59,10 @@ section {
 /* Page titles on every page except the homepage. Same type as the Holiday Service Challenge title. */
 .page-title, .sp-hero-title {
   font-family: var(--font-body);
-  font-weight: 800;
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-weight: 600;
+  font-size: var(--sr-text-headline);
   line-height: 1.1;
-  letter-spacing: -.02em;
+  letter-spacing: -.035em;
   text-transform: none;
   color: #111;
   text-wrap: balance;
