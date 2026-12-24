@@ -9,6 +9,8 @@ import {
 } from "@/lib/airtable";
 import type { Org } from "@omelora/sunrise/org-link";
 import { partnerOrg, type PartnerFields } from "@/lib/orgs";
+import { photoUrl } from "@/lib/photos";
+import { PROOF, publicStatus } from "@/lib/proof";
 
 type Thumb = { url: string; width?: number; height?: number };
 type Attachment = { id?: string; url: string; width?: number; height?: number; thumbnails?: { large?: Thumb; full?: Thumb } };
@@ -202,7 +204,7 @@ export async function getProjectBySlug(slug: string): Promise<ProjectPage | null
     });
   const name = f["Project Name"]?.trim() || "Project";
   const donations = verifiedForProject(allDonations, id);
-  const status = f.Status?.trim() || null;
+  const status = publicStatus(id, f.Status);
   const centerLocation = center?.fields.Location?.trim() || null;
 
   return {
@@ -224,7 +226,7 @@ export async function getProjectBySlug(slug: string): Promise<ProjectPage | null
     goal: goalFor(f),
     clubTarget: num(f["Club Target"]),
     dates: dateRange(f["Campaign Start"], f["Campaign End"]),
-    signUpOpen: f["Registration Open"] === true && status !== "Completed",
+    signUpOpen: f["Registration Open"] === true && f.Status?.trim() !== "Completed",
     amountRaised: donations.reduce((sum, d) => sum + d.value, 0),
     supporterCount: donations.length,
     activities,
@@ -280,13 +282,15 @@ function toSummary(record: ProjectRecord, data: Awaited<ReturnType<typeof loadSh
   const centerId = record.fields["Linked Center"]?.[0] ?? "";
   const center = data.partners.get(centerId);
   const centerLocation = center?.Location?.trim() || null;
+  const status = publicStatus(record.id, record.fields.Status);
   return {
     id: record.id,
     slug: canonicalProjectSlug(record.fields, record.id),
     name,
     summary: record.fields["Project Summary"]?.trim() || null,
-    imageUrl: image(record.fields.Thumbnail),
-    status: record.fields.Status?.trim() || null,
+    // A finished project leads with the delivery.
+    imageUrl: (status === "Completed" && PROOF[record.id]?.photos[0]?.src) || photoUrl("project", record.id, record.fields.Thumbnail),
+    status,
     center: center ? partnerOrg(centerId, center) : null,
     centerName: center?.Name?.trim() || null,
     centerLocation,
@@ -295,7 +299,8 @@ function toSummary(record: ProjectRecord, data: Awaited<ReturnType<typeof loadSh
     goal: goalFor(record.fields),
     signUpOpen: record.fields["Registration Open"] === true && record.fields.Status?.trim() !== "Completed",
     cardTitle: record.fields["Card title"]?.trim() || name,
-    cardSummary: record.fields.Summary?.trim() || null,
+    // Finished projects often have only their results written down, and that's the part worth showing.
+    cardSummary: record.fields.Summary?.trim() || (status === "Completed" ? record.fields["Project Summary"]?.trim() : null) || null,
   };
 }
 
@@ -312,9 +317,10 @@ export async function getPublicProjects(): Promise<ProjectSummary[]> {
   const records = await listAllRecords<ProjectFields>("Projects", {
     filterByFormula: `OR(${PUBLIC_STATUSES.map((s) => `{Status}='${s}'`).join(",")})`,
   });
+  const done = (r: ProjectRecord) => Number(publicStatus(r.id, r.fields.Status) === "Completed");
   records.sort(
     (a, b) =>
-      Number(a.fields.Status === "Completed") - Number(b.fields.Status === "Completed") ||
+      done(a) - done(b) ||
       b.createdTime.localeCompare(a.createdTime)
   );
   return summariesFor(records);

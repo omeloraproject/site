@@ -1,10 +1,6 @@
-/** Page header for the About, Programs, Team and Donate pages. Uses the homepage hero headline style. */
-export function PageHero({ title }: { title: string; lead?: string }) {
-  return (
-    <section className="sp-hero">
-      <div className="sp-wrap">
-        <h1 className="sp-hero-title">{title}</h1>
-      </div>
-    </section>
-  );
+import { PublicPageHeader } from "@omelora/sunrise";
+
+/** The top of the Volunteer and Donate pages. The same header as every other public page. */
+export function PageHero({ title, lead }: { title: string; lead?: string }) {
+  return <PublicPageHeader title={title} description={lead} />;
 }

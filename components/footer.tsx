@@ -1,27 +1,30 @@
 import Link from "next/link";
 import { Logo } from "@omelora/sunrise/logo";
 import { SITE } from "@/lib/data";
-import { FUNDRAISE_URL } from "@/lib/fundraise";
+import { BRIDGE_URL } from "@/lib/fundraise";
 import { NONPROFIT_LINE } from "@/lib/sponsor";
 import { SocialIcon } from "@/components/social-icons";
 import "./site-footer.css";
 
 const COLUMNS = [
   { title: "Get involved", links: [
-    { label: "Fundraise with your club", href: "/projects" },
+    { label: "Fundraise with your club", href: "/clubs" },
     { label: "Volunteer", href: "/volunteer" },
     { label: "Activities", href: "/activities" },
     { label: "Donate", href: SITE.hero.donateLink },
   ] },
   { title: "About", links: [
-    { label: "Why we exist", href: "/about" },
-    { label: "Leadership", href: "/team" },
+    { label: "Why We Exist", href: "/about" },
+    { label: "Our Leadership", href: "/team" },
     { label: "Projects", href: "/projects" },
     { label: "Clubs and teams", href: "/teams" },
+    { label: "For advisors and parents", href: "/advisors" },
+    { label: "Fiscal sponsorship", href: "/fiscal-sponsorship" },
   ] },
-  { title: "Log in", links: [
-    { label: "Fundraise, for clubs", href: `${FUNDRAISE_URL}/signin` },
-    { label: "Bridge, for volunteers", href: "https://bridge.omelora.org" },
+  { title: "Bridge", links: [
+    { label: "What is Bridge?", href: "/bridge" },
+    { label: "Club login", href: `${BRIDGE_URL}/clubs` },
+    { label: "Volunteer login", href: `${BRIDGE_URL}/dashboard` },
   ] },
 ];
 
@@ -56,7 +59,7 @@ export default function SiteFooter() {
       </div>
       <div className="om-footer-legal">
         <p>{NONPROFIT_LINE}</p>
-        <small>© {new Date().getFullYear()} Omelora</small>
+        <small>© {new Date().getFullYear()} Omelora · <Link href="/privacy">Privacy and cookies</Link></small>
       </div>
     </footer>
   );

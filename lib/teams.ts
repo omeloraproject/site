@@ -8,6 +8,7 @@ import {
   type Donation,
 } from "@/lib/airtable";
 import { FUNDRAISE_URL } from "@/lib/fundraise";
+import { photoUrl } from "@/lib/photos";
 import { getPublicProjectsByIds, type ProjectSummary } from "@/lib/projects";
 
 /*
@@ -19,7 +20,7 @@ import { getPublicProjectsByIds, type ProjectSummary } from "@/lib/projects";
  * Organizer Email never leaves the server.
  */
 
-type Attachment = { url: string; thumbnails?: { large?: { url: string } } };
+type Attachment = { id?: string; url: string; thumbnails?: { large?: { url: string } } };
 
 type TeamFields = {
   "Team Name"?: string;
@@ -109,7 +110,7 @@ function toTeam(record: { id: string; fields: TeamFields }): TeamPublic {
     organizationType: text(f["Organization Type"]),
     organizationName: text(f["Organization Name"]),
     location: text(f.Location),
-    logoUrl: image(f.Logo),
+    logoUrl: photoUrl("team", record.id, f.Logo),
     coverUrl: image(f["Cover Image"]),
     reportedRaised: num(f["Reported Raised"]),
   };

@@ -64,18 +64,18 @@ export default async function TeamFundraisingPage({ params }: Props) {
         { label: team.name },
       ]} />
       <main className="mx-auto w-full max-w-2xl px-5 py-8 sm:px-10 sm:py-14">
-      <header className="flex flex-col items-start">
+      <header className="flex flex-col items-center text-center">
         <TeamAvatar id={team.id} name={team.name} logoUrl={team.logoUrl} size="lg" />
-        <h1 className={`mt-4 ${typography.pageTitle} ${textColor.primary}`}>{team.name}</h1>
+        <h1 className={`mt-4 !text-center ${typography.pageTitle} ${textColor.primary}`}>{team.name}</h1>
         {(team.organizationName || team.location) && (
-          <p className={`mt-2 flex flex-wrap items-center gap-x-2 ${typography.metadata} ${textColor.secondary}`}>
+          <p className={`mt-2 flex flex-wrap items-center justify-center gap-x-2 ${typography.metadata} ${textColor.secondary}`}>
             {team.organizationName}
             {team.organizationName && team.location && <span aria-hidden>·</span>}
             {team.location && <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" aria-hidden />{team.location}</span>}
           </p>
         )}
       </header>
-      <div className="mt-6 inline-flex">
+      <div className="mt-6 flex justify-center">
         <ShareButton label="Share this team" size="md" />
       </div>
 

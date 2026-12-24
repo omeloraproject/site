@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Inter } from "next/font/google";
+import { Inter, Sora } from "next/font/google";
 /** Sunrise: Omelora's shared design tokens (--sr-*), from the sunrise repo. */
 import "@omelora/sunrise/sunrise.css";
 import "./globals.css";
@@ -7,16 +7,13 @@ import "./globals.css";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import { SiteSchema } from "@/components/site-schema";
-import Alert from "@/components/alert";
 
-
-/** Homepage marketing display font. */
-const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
-/** Shared Sunrise interface and body font. */
+/** Sora: one lead sentence per screen. Inter: everything else. The same pair as Bridge and Fundraise. */
+const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 const SITE_DESCRIPTION =
-  "Omelora is a youth-led nonprofit breaking barriers in education. We find what keeps students at learning centers from learning, build a fix, and rally student clubs to fund it.";
+  "Omelora is a youth-led nonprofit project breaking barriers in education. We find what keeps students at learning centers from learning, build a fix, and rally student clubs to fund it.";
 
 export const metadata: Metadata = {
   // Absolute base for canonical and social image URLs.
@@ -46,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${inter.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${sora.variable} ${inter.variable}`}>
       <body>
         <SiteSchema />
         <Navbar />

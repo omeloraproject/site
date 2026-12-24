@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ProjectCard as SunriseProjectCard } from "@omelora/sunrise/project-card";
 import type { ProjectSummary } from "@/lib/projects";
+import { registerUrl } from "@/lib/fundraise";
 import { teamOrg } from "@/lib/orgs";
 import "./project-card.css";
 
@@ -18,7 +19,7 @@ export function ProjectCard({ project: p, teams, small }: { project: ProjectSumm
       summary={p.cardSummary}
       imageUrl={p.imageUrl}
       teams={teams.map(teamOrg)}
-      startTeamHref={p.signUpOpen ? `/projects/${p.slug}#register` : null}
+      startTeamHref={p.signUpOpen ? registerUrl(p.slug) : null}
     />
   );
 }

@@ -5,9 +5,8 @@
 .act :focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
 .act-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Same content edges as the main header (.onav-inner): 1200px wide, 24px sides, 12px on phones */
-.act-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-@media (max-width: 860px) { .act-wrap { padding: 0 12px; } }
+/* Same content edges as the main header (.onav-inner) */
+.act-wrap { max-width: var(--sr-layout-content-max); margin: 0 auto; padding: 0 var(--sr-layout-gutter); }
 
 /* Compact intro */
 
@@ -178,9 +177,15 @@
 }
 
 .act-board .act-avatars span {
-  width: 26px;
-  height: 26px;
-  font-size: .6rem;
+  width: 32px;
+  height: 32px;
+  font-size: .6875rem;
+  letter-spacing: -.02em;
+}
+
+/* Overlap a little, but never over the initials. */
+.act-board .act-avatars span + span {
+  margin-left: -5px;
 }
 
 /* School club callout */
@@ -195,7 +200,7 @@
 
 @media (max-width: 900px) {
   .act-board .act-wrap {
-    padding-inline: 16px;
+    padding-inline: var(--sr-layout-gutter);
   }
 
   .act-board .act-row {
@@ -205,20 +210,11 @@
   .act-board .act-row-side {
     gap: 10px;
   }
-
-  .act-board .act-avatars span {
-    width: 24px;
-    height: 24px;
-  }
 }
 
 /* Mobile layout */
 
 @media (max-width: 720px) {
-  .act-board .act-wrap {
-    padding-inline: 12px;
-  }
-
   .act-board .act-row {
     display: grid;
     grid-template-columns: 40px minmax(0, 1fr);
@@ -246,12 +242,13 @@
 
 .act-board .act-list {
   gap: 0;
+  margin-top: 1rem;
   border-top: 1px solid var(--sr-border);
 }
 
 .act-board .act-row {
   min-height: 88px;
-  padding: 16px 12px;
+  padding: 16px 0;
   border: 0;
   border-bottom: 1px solid var(--sr-border);
   border-radius: 0;
@@ -260,7 +257,6 @@
 
 .act-board .act-row:hover {
   border-color: var(--sr-border);
-  background: var(--sr-surface);
 }
 
 .act-board .act-row-main {
@@ -274,7 +270,7 @@
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
-    padding: 16px 8px;
+    padding: 16px 0;
   }
 
   .act-board .act-row-side {

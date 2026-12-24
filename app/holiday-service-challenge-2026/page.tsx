@@ -20,13 +20,13 @@ export const revalidate = 300;
 
 const getProjects = unstable_cache(
   () => getPublicProjectsByIds(C.projects.flatMap((p) => (p.projectId ? [p.projectId] : []))).catch(() => []),
-  ["holiday-2026-projects-v4"],
+  ["holiday-2026-projects-v5"],
   { revalidate: 300 },
 );
 
-const getClubs = unstable_cache(() => getClubsByProject(C.projects.flatMap((p) => p.projectId ?? [])), ["holiday-2026-clubs-v1"], { revalidate: 300 });
+const getClubs = unstable_cache(() => getClubsByProject(C.projects.flatMap((p) => p.projectId ?? [])), ["holiday-2026-clubs-v2"], { revalidate: 300 });
 
-const getPartnerTeam = unstable_cache(() => getTeamRef(C.partnerTeam.id).catch(() => null), ["holiday-2026-partner-team-v1"], { revalidate: 300 });
+const getPartnerTeam = unstable_cache(() => getTeamRef(C.partnerTeam.id).catch(() => null), ["holiday-2026-partner-team-v2"], { revalidate: 300 });
 
 const SECTIONS: TocLink[] = [
   { id: "overview", label: "Overview" },

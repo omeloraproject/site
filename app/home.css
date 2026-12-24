@@ -1,8 +1,8 @@
-.home-section { padding: 5rem 0; background: var(--white); }
+.home-section { padding: 1rem 0 4rem; background: var(--white); }
 .home-wide {
-  max-width: 1200px;
+  max-width: var(--sr-layout-content-max);
   margin: 0 auto;
-  padding: 0 var(--pad);
+  padding: 0 var(--sr-layout-gutter);
 }
 
 /* Projects */
@@ -23,7 +23,7 @@
   aspect-ratio: 1;
   border-radius: 999px;
   overflow: hidden;
-  background: var(--cream);
+  background: var(--sr-surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -37,13 +37,12 @@
   object-fit: cover;
   object-position: 50% 25%;
 }
-.home-member-photo span { font-family: "Deacon", serif; font-size: 4rem; color: var(--orange); }
+.home-member-photo span { font-size: 3rem; font-weight: 600; color: var(--sr-muted); }
 .home-member-name {
   font-size: 1.45rem;
   line-height: 1.1;
-  text-transform: uppercase;
   font-family: var(--font-body);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -.02em;
   color: #111;
   margin-top: 1.25rem;
@@ -51,18 +50,18 @@
 .home-member-title { font-size: 1.1rem; color: #4a4a4a; margin-top: 0.3rem; }
 .home-member-bio-btn {
   margin-top: 1rem;
-  padding: 0.5rem 1.1rem 0.4rem;
+  padding: 0.55rem 1.1rem;
   border: 0;
   border-radius: 999px;
-  background: var(--red);
-  color: var(--white);
+  background: var(--sr-surface);
+  color: var(--sr-ink);
   font-size: 1rem;
-  text-transform: uppercase;
+  font-weight: 600;
   cursor: pointer;
   display: inline-block;
   text-decoration: none;
 }
-.home-member-bio-btn:hover { background: #d81f3f; }
+.home-member-bio-btn:hover { background: var(--sr-line); }
 
 /* Bio popup */
 .home-bio-backdrop {
@@ -106,55 +105,17 @@
   cursor: pointer;
 }
 
-/* Programs: big rounded photos, heavy centered headings, centered text */
-.home-programs {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 4rem;
-}
-.home-program {
-  display: block;
-  color: #0a0a0a;
-  text-decoration: none;
-  text-align: center;
-}
-.home-program-img {
-  position: relative;
-  width: 100%;
-  max-width: 220px;
-  margin: 0 auto;
-  aspect-ratio: 5 / 4;
-  border-radius: 1.25rem;
-  overflow: hidden;
-}
-.home-program-img img { transition: transform 0.3s; }
-.home-program:hover .home-program-img img { transform: scale(1.03); }
-/* Same type as the Leadership member names. */
-.home-program-title {
-  font-family: var(--font-body);
-  font-weight: 800;
-  font-size: 1.1rem;
-  line-height: 1.1;
-  letter-spacing: -.02em;
-  text-transform: uppercase;
-  color: #111;
-  margin-top: 1rem;
-}
-.home-program-body {
-  font-size: 1.2rem;
-  line-height: 1.35;
-  margin-top: 1.5rem;
-}
-.home-program-cta {
-  display: inline-block;
-  margin-top: 1.25rem;
-  font-weight: 600;
-  color: var(--red);
-}
+/* Programs */
+.home-programs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); max-width: 800px; margin-inline: auto; }
+.home-program { display: block; color: var(--sr-ink); text-decoration: none; }
+.home-program-img { position: relative; width: 100%; aspect-ratio: 3 / 2; border-radius: 16px; overflow: hidden; background: var(--sr-surface); }
+.home-program-title { margin-top: 1rem; font-size: 1.25rem; font-weight: 600; line-height: 1.2; letter-spacing: -.025em; }
+.home-program-body { margin-top: .4rem; font-size: 1rem; line-height: 1.65; color: var(--sr-text-soft); }
+.home-program-cta { display: inline-block; margin-top: .75rem; font-weight: 600; color: var(--sr-blue); }
 .home-program:hover .home-program-cta { text-decoration: underline; }
+.home-program:focus-visible { outline: 3px solid var(--sr-blue); outline-offset: 6px; border-radius: 20px; }
 
 @media (max-width: 768px) {
-  .home-section { padding: 3.5rem 0; }
-  
-  .home-programs { grid-template-columns: 1fr; gap: 3rem; }
+  .home-section { padding: 2rem 0 3.5rem; }
+  .home-programs { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
 }

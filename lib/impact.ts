@@ -6,5 +6,5 @@ export const IMPACT = [
   { value: "3,221", label: "Volunteers since 2024" },
   { value: "43", label: "US states" },
   { value: "65", label: "Countries" },
-  { value: "473", label: "Learners impacted" },
+  { value: "472", label: "Learners our projects serve" },
 ];

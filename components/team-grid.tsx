@@ -47,7 +47,7 @@ export function TeamGrid({ members }: { members: TeamMember[] }) {
             <p className="home-member-name">{member.name}</p>
             {member.title && <p className="home-member-title">{member.title}</p>}
             {member.bio && (
-              <a href={`#${bioSlug(member)}`} className="home-member-bio-btn ft-deacon">
+              <a href={`#${bioSlug(member)}`} className="home-member-bio-btn">
                 Read bio
               </a>
             )}

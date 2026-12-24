@@ -53,6 +53,7 @@ export function HowItWorks() {
             ))}
           </ul>
         )}
+        {tab === "how" && <p className="oh-advisors">Advisor or parent? <Link href="/advisors">How the money works</Link></p>}
 
         {tab === "why" && (
           <div className="oh-panelbox">
@@ -67,7 +68,7 @@ export function HowItWorks() {
         {tab === "where" && (
           <div className="oh-panelbox">
             <p>Clubs and teams organize drives and fundraisers in their own schools and towns. Each one backs a partner learning center&apos;s project, in places like Nigeria, Uganda and Indonesia. What they raise and collect goes to that center.</p>
-            <p className="oh-panel-note">We work with UNICEF, Rotary and Circle K chapters to get this done.</p>
+            <p className="oh-panel-note">We work with student UNICEF, Rotary and Circle K clubs to get this done.</p>
           </div>
         )}
       </div>

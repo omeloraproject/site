@@ -1,5 +1,5 @@
 import { Card, typography, buttonClasses } from "@omelora/sunrise";
-import { avatarColor } from "@/lib/avatar";
+import { iconColor } from "@omelora/sunrise/org-link";
 
 export function SignUpCard({
   status, slotsFilled, slotsTotal, recent, bridgeHref, note,
@@ -46,7 +46,7 @@ export function SignUpCard({
             <ul className="act-recent">
               {recent.map(r => (
                 <li key={r.id}>
-                  <span className={`act-dot ${avatarColor(r.id)}`} aria-hidden>
+                  <span className="act-dot" style={{ background: iconColor(r.id) }} aria-hidden>
                     {r.initials}
                   </span>
                   {r.name}
