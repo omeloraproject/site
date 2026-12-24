@@ -46,7 +46,8 @@
 }
 
 /* Partner center */
-.pp-org-head { display: flex; align-items: center; gap: 1rem; }
+.pp-org-head { display: flex; flex-direction: column; align-items: center; gap: .75rem; text-align: center; }
+.pp-org-head h1 { text-align: center; }
 .pp-org-head h1 { text-wrap: balance; }
 .pp-prose { white-space: pre-line; }
 .pp-row-photo { flex: none; width: 76px; height: 56px; border-radius: 8px; object-fit: cover; }
