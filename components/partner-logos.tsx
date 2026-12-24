@@ -1,18 +1,20 @@
 import "./partner-logos.css";
 
-/** Partner logos, loaded from each partner's own site and shown in black. Entries without src show the name as text. */
+/** Partner logos, served through our own site and shown in black. Entries without src show the name as text. */
 const LOGOS: { name: string; src?: string }[] = [
-  { name: "UNICEF USA", src: "https://www.unicefusa.org/themes/_custom/sd/logo-print.svg" },
+  { name: "UNICEF USA", src: "/api/logos/unicef" },
   { name: "Labdoo.org" },
-  { name: "International Book Project", src: "https://intlbookproject.org/wp-content/uploads/2013/12/logo1-e1558107709531.png" },
-  { name: "Fort Bend County Libraries", src: "https://www.fortbendlibraries.gov/themes/custom/website_theme/logo.svg" },
+  { name: "International Book Project", src: "/api/logos/international-book-project" },
+  { name: "Fort Bend County Libraries", src: "/api/logos/fort-bend-libraries" },
   { name: "Hack Foundation" },
   { name: "Kiwanis International", src: "/imgs/kiwanis.png" },
 ];
 
 export function PartnerLogos() {
   return (
-    <ul className="oh-logos" aria-label="Partners">
+    <div className="oh-logos">
+    <p id="partners-label">Groups we work with</p>
+    <ul aria-labelledby="partners-label">
       {LOGOS.map((l) => (
         <li key={l.name}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -20,5 +22,6 @@ export function PartnerLogos() {
         </li>
       ))}
     </ul>
+    </div>
   );
 }

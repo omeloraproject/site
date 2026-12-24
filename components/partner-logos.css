@@ -1,10 +1,12 @@
 /* Partner logos: one slim row across the bottom of the hero. Grayscale plus very high contrast turns each logo black; multiply drops white backgrounds */
-.oh-logos {list-style:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1rem 2.5rem;margin-top:.75rem;padding-top:1.5rem;border-top:1px solid #ececec}
+.oh-logos {margin-top:.75rem;padding-top:1.25rem;border-top:1px solid #ececec}
+.oh-logos p {margin-bottom:.9rem;font-size:1rem;color:var(--sr-muted);text-align:center}
+.oh-logos ul {list-style:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1rem 2.5rem}
 .oh-logos li {opacity:.6}
 .oh-logos img {display:block;height:28px;width:auto;max-width:150px;object-fit:contain;filter:grayscale(1) brightness(.6) contrast(20);mix-blend-mode:multiply}
 .oh-logos img[src$="kiwanis.png"] {height:40px}
 .oh-logos span {display:block;font-weight:800;font-size:1.1rem;letter-spacing:-.02em;color:#000;white-space:nowrap}
 @media(max-width:900px){
-  .oh-logos{gap:.9rem 1.6rem}
+  .oh-logos ul{gap:.9rem 1.6rem}
   .oh-logos img{height:22px}.oh-logos img[src$="kiwanis.png"]{height:32px}.oh-logos span{font-size:.95rem}
 }
