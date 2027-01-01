@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <main className="nf">
       <p className="nf-code">404</p>
-      <h1 className={typography.pageTitle}>We couldn’t find that page</h1>
+      <h1 className={typography.pageTitle} data-align="center">We couldn’t find that page</h1>
       <p className="nf-lead">The link may be old, or the page may have moved.</p>
       <div className="nf-actions">
         <Link href="/" className={buttonClasses({ variant: "primary", size: "lg" })}>Go to the homepage</Link>
