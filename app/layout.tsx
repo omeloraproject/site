@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Sora } from "next/font/google";
+import NextTopLoader from "nextjs-toploader";
 /** Sunrise: Omelora's shared design tokens (--sr-*), from the sunrise repo. */
 import "@omelora/sunrise/sunrise.css";
 import "./globals.css";
@@ -45,6 +46,8 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${sora.variable} ${inter.variable}`}>
       <body>
+        {/* The bar across the top while a page loads. The same settings as Bridge. */}
+        <NextTopLoader color="#0094ff" height={3} showSpinner={false} crawl speed={200} shadow={false} />
         <SiteSchema />
         <Navbar />
         {children}
