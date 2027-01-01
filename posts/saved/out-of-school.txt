@@ -1,0 +1,10 @@
+Type: News
+Color: Night blue
+Photo: Mountain lake
+Title: 273 million children and young people are out of school
+Summary: That’s *about one in six* worldwide, and the number has grown for seven years in a row.
+Source: UNESCO, 2026 Global Education Monitoring Report. Numbers are from 2024.
+
+Caption:
+UNESCO points to growing populations, crises and shrinking education budgets.
+Read the report: https://www.unesco.org/reports/gem-report/en/2026

@@ -1,0 +1,24 @@
+/* The handbook: a contents list beside one readable column. Type and colors come from Sunrise. */
+.hb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 760px) minmax(0, 1fr); align-items: start; --sr-toc-top: 100px; }
+.hb-outline { grid-column: 1; justify-self: end; margin: 2.25rem 28px 0 0; box-shadow: none; }
+.hb .st-doc { grid-column: 2; width: 100%; max-width: 760px; }
+.hb section { scroll-margin-top: 80px; }
+.hb section + section { margin-top: 2.5rem; border-top: 1px solid var(--sr-line); }
+.hb .st-doc h2 { font-size: 1.75rem; }
+.hb ol { display: grid; gap: .5rem; margin: .8rem 0 0 1.35rem; list-style: decimal; }
+.hb ol li::marker { color: var(--sr-muted); }
+.hb-table { margin-top: 1rem; overflow-x: auto; }
+.hb-table table { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.5; }
+.hb-table th, .hb-table td { padding: .75rem 1rem .75rem 0; border-bottom: 1px solid var(--sr-line); text-align: left; vertical-align: top; }
+.hb-table thead th { font-weight: 500; color: var(--sr-muted); }
+.hb-table tbody th { width: 34%; font-weight: 600; color: var(--sr-ink); }
+.hb-table td { color: var(--sr-text-soft); }
+.hb-message { margin-top: .8rem; padding: 1.1rem 1.25rem; border-radius: 12px; background: var(--sr-surface); font-size: 1.0625rem; line-height: 1.65; color: var(--sr-ink); }
+@media (max-width: 600px) {
+  /* Each row becomes its own short block, so nothing scrolls sideways. */
+  .hb-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .hb-table tr { display: block; padding: .8rem 0; border-bottom: 1px solid var(--sr-line); }
+  .hb-table th, .hb-table td { display: block; width: auto !important; padding: 0; border: 0; }
+  .hb-table td { margin-top: .2rem; }
+}
+@media print { .hb { display: block; } .hb .sr-toc, .hb .sr-toc-mobile { display: none; } }

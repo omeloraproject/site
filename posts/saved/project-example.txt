@@ -1,0 +1,5 @@
+Type: New project
+Color: Aqua
+Title: Internet for / our students
+About: Help us bring Starlink to a learning center / in Nigeria.
+Photo: Laptops

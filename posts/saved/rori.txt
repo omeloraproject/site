@@ -1,0 +1,20 @@
+Type: Research
+Color: Cucumber
+Photo: Forest sunrise
+Title: Can a chatbot help students learn math?
+Summary: What a study of *about 1,000 students* in Ghana found.
+Source: Henkel and others, 2024
+Last line: Read the study: arXiv 2402.09809
+
+Slide: What they tried
+Students messaged Rori, an AI math tutor on WhatsApp, for two 30-minute sessions a week. They kept their regular math lessons, and the study ran for 8 months.
+
+Slide: What happened
+Students who used Rori improved more in math than students who didn’t. The effect size was 0.37, which is considered large for an education program.
+
+Slide: Why it matters
+Rori works on basic phones and slow connections, so it could reach students who don’t have laptops. These are first-year results from 11 schools, and the authors say more research is needed.
+
+Caption:
+Could a math tutor fit inside a phone? Researchers in Ghana tested one on WhatsApp, and students who used it improved more in math than those who didn’t.
+Read the study: https://arxiv.org/abs/2402.09809

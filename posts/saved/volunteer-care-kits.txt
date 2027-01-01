@@ -1,0 +1,6 @@
+Type: Volunteer opportunity
+Color: Pink Lady
+Title: Pack / care kits
+About: Sort blankets, hats and toys for children / with your friends, family or club.
+Cutout: Packing
+Slant: yes
