@@ -1,0 +1,5 @@
+Type: Fundraiser
+Color: Apricot
+Title: Host a / bake sale
+About: Every sale helps a learning center / get what its students need.
+Photo: Bakesale

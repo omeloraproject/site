@@ -20,6 +20,7 @@ const COLUMNS = [
     { label: "Clubs and teams", href: "/teams" },
     { label: "For advisors and parents", href: "/advisors" },
     { label: "Fiscal sponsorship", href: "/fiscal-sponsorship" },
+    { label: "Handbook", href: "/handbook" },
   ] },
   { title: "Bridge", links: [
     { label: "What is Bridge?", href: "/bridge" },

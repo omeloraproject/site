@@ -1,0 +1,11 @@
+Type: Opportunity
+Color: Carrot
+Corner: Online and / volunteer
+Byline: Help good ideas travel
+Title: Become a / *TED* / translator
+About: Translate the subtitles for talks / so more people can learn from them. / You need to be fluent in both languages.
+Who: TED Translators
+Who more: Subtitles by / volunteers
+Comment: TED
+Slant: yes
+People: Columbia table
