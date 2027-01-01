@@ -1,0 +1,66 @@
+/* Our ongoing roles: the featured three, their rows on the board and their pages. Loads after activities.css. */
+.opp-org { font-family: var(--sr-font-meta); font-size: .9rem; font-weight: 500; line-height: 1.5; color: var(--sr-muted); }
+.opp-text { font-family: var(--sr-font-meta); color: var(--sr-text-soft); line-height: 1.6; }
+
+.opp-featured { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin: 0 0 2.5rem; padding: 0; list-style: none; }
+.opp-featured li { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding-top: 1.1rem; border-top: 3px solid var(--sr-ink); }
+.opp-featured h3 { margin-top: .15rem; font-size: 1.35rem; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; color: var(--sr-ink); }
+.opp-featured li:hover h3 { text-decoration: underline; text-underline-offset: .18em; }
+.opp-featured .opp-text { margin-top: .6rem; font-size: .95rem; }
+.opp-featured .act-meta { margin: .8rem 0 1.1rem; font-size: .86rem; line-height: 1.6; }
+.opp-featured li > a { margin-top: auto; }
+/* The whole item opens the page. */
+.opp-featured li > a::after { content: ""; position: absolute; inset: 0; }
+@media (max-width: 900px) { .opp-featured { grid-template-columns: 1fr; gap: 1.75rem; } }
+
+.act-board .opp-row { align-items: center; gap: 2rem; padding: 20px 0; }
+.act-board .opp-row .opp-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 78ch; margin-top: .3rem; font-size: .93rem; }
+.act-board .opp-row .act-meta { margin-top: .4rem; }
+.act-board .act-row-side a::after { content: ""; position: absolute; inset: 0; }
+.opp-filters { flex-basis: 100%; }
+.opp-filters summary { width: fit-content; cursor: pointer; padding: .4rem 0; font-size: .93rem; font-weight: 500; color: var(--sr-blue-dark); }
+.opp-filters[open] summary { margin-bottom: .5rem; }
+.act-board .opp-clear { margin-top: 1rem; }
+@media (max-width: 720px) { .act-board .opp-row { gap: 12px; } .act-board .opp-row .opp-text { -webkit-line-clamp: 3; } }
+
+/* One role. On a phone the facts and the Join button come right after the introduction. */
+.opp { font-family: var(--sr-font-meta); }
+.opp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "head side" "body side" "more more"; column-gap: 4rem; row-gap: 2.5rem; align-items: start; padding-top: 1.75rem; }
+.opp-head { grid-area: head; } .opp-side { grid-area: side; } .opp-body { grid-area: body; } .opp-more { grid-area: more; }
+.opp-head .opp-org { margin-bottom: .35rem; }
+.opp-lead { max-width: 62ch; margin-top: .9rem; font-size: 1.12rem; line-height: 1.65; color: var(--sr-text-soft); }
+.opp-side { position: sticky; top: 86px; padding: 1.5rem; border: 1px solid var(--sr-border); border-radius: var(--sr-radius-lg); }
+.opp-side dl { display: grid; gap: .8rem; }
+.opp-side dt { font-size: .85rem; color: var(--sr-muted); }
+.opp-side dd { margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.45; color: var(--sr-ink); }
+.opp-note { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--sr-border); font-size: .93rem; line-height: 1.55; color: var(--sr-text-soft); }
+.opp-note strong { color: var(--sr-ink); }
+.opp-side .opp-join { width: 100%; margin-top: 1.25rem; }
+.opp-small { margin-top: .75rem; font-size: .88rem; line-height: 1.5; color: var(--sr-muted); }
+.opp a:not([class]) { color: var(--sr-blue-dark); font-weight: 500; text-decoration: underline; text-underline-offset: .15em; }
+.opp-body { display: grid; gap: 2.25rem; max-width: 66ch; }
+.opp h2 { font-size: 1.3rem; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; color: var(--sr-ink); }
+.opp-body p { margin-top: .6rem; font-size: 1rem; line-height: 1.7; color: var(--sr-text-soft); }
+.opp-body ol { display: grid; gap: .9rem; margin-top: .8rem; padding: 0; list-style: none; font-size: 1rem; line-height: 1.6; color: var(--sr-text-soft); }
+.opp-body li { display: grid; grid-template-columns: 2rem 1fr; }
+.opp-body li > span { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--sr-ink); }
+.opp-example strong { font-weight: 600; color: var(--sr-ink); }
+.opp-faq { margin-top: .6rem; border-top: 1px solid var(--sr-border); }
+.opp-faq details { border-bottom: 1px solid var(--sr-border); }
+.opp-faq summary { cursor: pointer; padding: .9rem 0; font-size: 1rem; font-weight: 500; color: var(--sr-ink); }
+.opp-faq details p { margin: 0; padding: 0 0 1rem; }
+.opp-more { padding-top: 2rem; border-top: 1px solid var(--sr-border); }
+.opp-more ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1rem; padding: 0; list-style: none; }
+.opp-more li { display: grid; gap: .2rem; } .opp-more span { font-size: .9rem; color: var(--sr-muted); }
+@media (max-width: 900px) {
+  .opp-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "side" "body" "more"; row-gap: 1.75rem; }
+  .opp-side { position: static; padding: 1.25rem; }
+  .opp-lead { font-size: 1.05rem; }
+  .opp-more ul { grid-template-columns: 1fr; gap: 1rem; }
+}
+.opp-featured .act-meta > span, .act-board .opp-row .act-meta > span { display: inline-block; white-space: normal; }
+.act-board .opp-featured { margin-top: 1rem; }
+@media (max-width: 720px) { .act-board .opp-row .act-row-side { justify-content: flex-start; } }
+/* The dot goes after each detail, so a line that wraps never starts with one. */
+.opp-featured .act-meta > span + span::before, .act-board .opp-row .act-meta > span + span::before { content: none; }
+.opp-featured .act-meta > span:not(:last-child)::after, .act-board .opp-row .act-meta > span:not(:last-child)::after { content: "·"; margin: 0 .4rem; color: #8a8f98; }

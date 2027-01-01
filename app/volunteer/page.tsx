@@ -30,7 +30,7 @@ const QUESTIONS: [string, React.ReactNode][] = [
   ["Do I need to be in a club?", <>No. Volunteering is for anyone on their own. If you do have a club, it can <Link href="/clubs">raise money for a project</Link> too.</>],
   ["How much time does it take?", "It depends on what you choose. Some activities take an hour or two. Others are ongoing, and you do them at your own pace."],
   ["Is there an age limit?", "It depends on the activity. Partner organizations set their own rules, including age, so read their application first. If you're not sure, ask us."],
-  ["Will I talk to students directly?", "Not through us. Letters go through Omelora and the learning center. We'll only list tutoring or mentoring when a partner trains and supervises the volunteers, and we never share a student's contact details."],
+  ["Will I talk to students directly?", "Not through us. Letters go through Omelora and the learning center. We'll only list tutoring or mentoring when another organization approves and trains its own volunteers, and we never share a student's contact details."],
   ["Can I get service hours?", "Yes. Send in your work through Bridge and we'll check it. Approved hours stay on your record. Ask your school first if it has its own rules about what counts."],
   ["Does joining mean I'll get a spot?", "Joining lets you sign up for activities on our board. Partner organizations choose their own volunteers, so they may ask you to apply, and they may not have room for everyone."],
 ];

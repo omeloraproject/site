@@ -2,11 +2,13 @@ import { Breadcrumbs } from "@omelora/sunrise";
 import { PageTitle, Badge, typography } from "@omelora/sunrise";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { getActivityBySlug, getPeopleByIds, getProjectLinks, formatShortDate, isPastDue, shortName, BRIDGE_URL } from "@/lib/activities";
+import { notFound, permanentRedirect } from "next/navigation";
+import { getActivities, getActivityBySlug, getPeopleByIds, getProjectLinks, formatShortDate, isPastDue, shortName, BRIDGE_URL } from "@/lib/activities";
 import { getPartnershipsById } from "@/lib/partners";
 import { OrgLink } from "@/components/org-link";
 import { isPartnerRun } from "@/lib/volunteering";
+import { opportunityFor } from "@/lib/opportunities";
+import { RolePage } from "./role-page";
 import { SignUpCard } from "./sign-up-card";
 import "../activities.css";
 
@@ -17,10 +19,15 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const activity = await getActivityBySlug((await params).slug).catch(() => null);
   if (!activity) return { title: "Activity not found | Omelora" };
+  const title = `${activity.title} | Omelora`, text = activity.description ? plain(activity.description) : "", role = opportunityFor(activity.id);
+  // Ends at a sentence, so shared links never stop in the middle of a word.
+  const description = text ? (text.slice(0, 200).match(/^[\s\S]*[.!?](?=\s|$)/)?.[0] ?? text.slice(0, 160)) : undefined;
   return {
-    title: `${activity.title} | Omelora`,
-    description: activity.description ? plain(activity.description).slice(0, 160) : undefined,
+    title, description,
     alternates: { canonical: `/activities/${activity.slug}` },
+    // A page's own preview replaces the site's, picture included.
+    openGraph: { title: role ? `Volunteer as a ${activity.title}` : activity.title, description, url: `/activities/${activity.slug}`, siteName: "Omelora", type: "website", images: [{ url: "/imgs/opengraph.png", width: 1200, height: 630, alt: "Omelora" }] },
+    twitter: { card: "summary_large_image", title: role ? `Volunteer as a ${activity.title}` : activity.title, description, images: ["/imgs/opengraph.png"] },
   };
 }
 
@@ -74,8 +81,11 @@ function instructionBlocks(text: string) {
 }
 
 export default async function ActivityPage({ params }: Props) {
-  const activity = await getActivityBySlug((await params).slug);
+  const { slug } = await params, activity = await getActivityBySlug(slug);
   if (!activity) notFound();
+  const role = opportunityFor(activity.id);
+  if (role && slug !== role.slug) permanentRedirect(`/activities/${role.slug}`);
+  if (role) return <RolePage role={role} activity={activity} openIds={(await getActivities().catch(() => [])).filter((a) => a.status === "open").map((a) => a.id)} />;
 
   const people = await getPeopleByIds(activity.signUpIds.slice(0, 5)).catch(() => []);
   const byId = new Map(people.map((p) => [p.id, p]));

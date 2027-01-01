@@ -5,6 +5,7 @@
  */
 import { unstable_cache } from "next/cache";
 import { buildProjectSlug, PUBLIC_STATUSES } from "@/lib/projects";
+import { opportunityBySlug, opportunityFor } from "@/lib/opportunities";
 import { getRecord, listAllRecords, slugifySegment, extractRecordIdFromSlug, escapeFormulaString } from "@/lib/airtable";
 
 type ActivityFields = {
@@ -126,13 +127,15 @@ function mapActivity(record: { id: string; fields: ActivityFields }, claims: Cla
   const title = f["Activity Name"]?.trim() || "Untitled activity";
   const signUpIds = signUpsFor(record.id, claims);
   const slotsTotal = typeof f["Slots Max"] === "number" ? f["Slots Max"] : 0;
-  const isFull = raw === "full" || (slotsTotal > 0 && signUpIds.length >= slotsTotal);
+  // An ongoing role never fills up. Bridge limits each assignment instead.
+  const role = opportunityFor(record.id), ongoing = !!role && !f["End Date"];
+  const isFull = !ongoing && (raw === "full" || (slotsTotal > 0 && signUpIds.length >= slotsTotal));
 
   const source = f["Opportunity Source"]?.trim().toLowerCase();
   return {
     id: record.id,
-    slug: `${slugifySegment(title)}-${record.id}`,
-    title,
+    slug: role?.slug ?? `${slugifySegment(title)}-${record.id}`,
+    title: role?.title ?? title,
     host: "Omelora",
     partnerIds: strings(f["Linked Partnerships"]),
     source: source === "project" ? "Project"
@@ -142,8 +145,8 @@ function mapActivity(record: { id: string; fields: ActivityFields }, claims: Cla
     format: formatOf(f.Type ?? "", f.Location?.trim() ?? ""),
     location: f.Location?.trim() || null,
     track: f.Track?.trim() || null,
-    category: f.Category?.trim() || null,
-    description: f.Description?.trim() || null,
+    category: role?.category ?? (f.Category?.trim() || null),
+    description: role?.description ?? (f.Description?.trim() || null),
     instructions: f.Instructions?.trim() || null,
     variableHours: f["Completion Workflow"]?.trim().toLowerCase() === "service evidence",
     hours: typeof f["Hours Value"] === "number" ? f["Hours Value"] : 0,
@@ -151,7 +154,7 @@ function mapActivity(record: { id: string; fields: ActivityFields }, claims: Cla
     endDate: f["End Date"]?.trim() || null,
     languages: strings(f.Languages).map(languageName).filter((l) => l && l !== "English"),
     needsApplication: source === "partnership" && !!f["Application URL"]?.trim(),
-    slotsTotal,
+    slotsTotal: ongoing ? 0 : slotsTotal,
     slotsFilled: signUpIds.length,
     projectIds: strings(f["Linked Projects"]),
     signUpIds,
@@ -189,7 +192,7 @@ export const getActivities = unstable_cache(
     const claims = claimRecords.map(mapClaim);
     return records.map((r) => mapActivity(r, claims)).filter((a): a is Activity => !!a);
   },
-  ["public-activities-v6"],
+  ["public-activities-v7"],
   { revalidate: 300 },
 );
 
@@ -221,9 +224,9 @@ export async function loadActivity(id: string): Promise<{ activity: Activity; cl
   return activity ? { activity, claims } : null;
 }
 
-/** Resolves "<name>-recXXXX" slugs, including old activities.omelora.org links. */
+/** Resolves short role addresses and "<name>-recXXXX" slugs, including old activities.omelora.org links. */
 export async function getActivityBySlug(slug: string): Promise<Activity | null> {
-  const id = extractRecordIdFromSlug(slug);
+  const id = opportunityBySlug(slug)?.id ?? extractRecordIdFromSlug(slug);
   return id ? (await loadActivity(id))?.activity ?? null : null;
 }
 

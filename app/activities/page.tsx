@@ -3,22 +3,35 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getActivities, getPeopleByIds, getProjectLinks, formatShortDate, type Activity } from "@/lib/activities";
 import { getPartnershipsById } from "@/lib/partners";
-import { JOIN_PATH, openActivities } from "@/lib/volunteering";
+import { opportunityFor } from "@/lib/opportunities";
+import { JOIN_PATH } from "@/lib/volunteering";
 import type { Org } from "@omelora/sunrise/org-link";
 import { ActivitiesBoard, type BoardListing } from "./activities-board";
 import "./activities.css";
+import "./opportunities.css";
 
 export const dynamic = "force-dynamic";
 
+const INTRO = "Help students access tutoring, books and educational resources from wherever you are. Choose an opportunity that fits your interests and schedule.";
+
 export const metadata: Metadata = {
   alternates: { canonical: "/activities" },
-  title: "Volunteer Activities | Omelora",
-  description: "Volunteer activities from Omelora and the education organizations we work with. See who runs each one, how long it takes and when it's due.",
+  title: "Find a volunteer opportunity | Omelora",
+  description: INTRO,
+  openGraph: { title: "Find a volunteer opportunity", description: INTRO, url: "/activities", siteName: "Omelora", type: "website", images: [{ url: "/imgs/opengraph.png", width: 1200, height: 630, alt: "Omelora" }] },
+  twitter: { card: "summary_large_image", title: "Find a volunteer opportunity", description: INTRO, images: ["/imgs/opengraph.png"] },
 };
 
 function toListing(a: Activity, initialsById: Map<string, string>, projects: Record<string, { name: string; slug: string }>, partnerships: Record<string, Org>): BoardListing {
+  const role = opportunityFor(a.id), minutes = role ? role.minutes : a.variableHours || !a.hours ? null : a.hours * 60;
   return {
     id: a.id,
+    full: a.status === "full",
+    role: role ? { organization: role.organization.name, time: role.time, eligibility: role.eligibility, training: !!role.training, featured: role.featured } : null,
+    beginner: !!role?.beginner,
+    flexible: role ? role.flexible : !a.endDate,
+    minutes,
+    anyLanguage: !!role?.anyLanguage,
     href: `/activities/${a.slug}`,
 
     title: a.title,
@@ -40,7 +53,7 @@ function toListing(a: Activity, initialsById: Map<string, string>, projects: Rec
     needsApplication: a.needsApplication,
     description: a.description,
     supports: a.projectIds.flatMap((id) => (projects[id] ? [{ name: projects[id].name, href: `/projects/${projects[id].slug}` }] : [])),
-    keywords: [a.track, a.category, a.source, ...a.languages].filter(Boolean).join(" "),
+    keywords: [a.track, a.category, a.source, ...a.languages, role?.organization.name, role?.focus].filter(Boolean).join(" "),
     signUps: a.slotsFilled,
     avatars: a.signUpIds.slice(0, 5).flatMap((id) => {
       const initials = initialsById.get(id);
@@ -51,8 +64,8 @@ function toListing(a: Activity, initialsById: Map<string, string>, projects: Rec
 
 export default async function ActivitiesPage() {
   const activities = await getActivities().catch((err) => (console.error("[activities]", err), [] as Activity[]));
-  // The board only shows what people can join. Full and closed activities keep their detail pages.
-  const joinable = openActivities(activities);
+  // Full ones only show when someone asks for them. Closed activities keep their detail pages.
+  const joinable = activities.filter((a) => a.status !== "closed");
   const [people, projects, partnerships] = await Promise.all([
     getPeopleByIds(joinable.flatMap((a) => a.signUpIds.slice(0, 5))).catch(() => []),
     getProjectLinks().catch(() => ({})),
@@ -65,8 +78,8 @@ export default async function ActivitiesPage() {
   return (
     <main className="act act-board">
       <PublicPageHeader
-  title="Volunteer Activities"
-  description="Give your time to help more students learn. Some activities are run by Omelora, and some by education organizations we work with."
+  title="Find a volunteer opportunity"
+  description={INTRO}
 />
       <div className="sr-public-content act-wrap">
 
