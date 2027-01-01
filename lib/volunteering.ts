@@ -27,5 +27,7 @@ export const openActivities = (activities: Activity[]) => activities.filter((a) 
 
 export const openIn = (kind: Kind, open: Activity[]) => open.filter((a) => { const role = opportunityFor(a.id); return role ? role.kind === kind.id : a.category && (kind.categories as readonly string[]).includes(a.category); }).length;
 
-/** Someone else picks and trains the volunteers. */
-export const isPartnerRun = (a: Pick<Activity, "source">) => a.source === "Partnership";
+/** Someone else picks and trains the volunteers: a partner, or an independent program with its own sign-up, like UPchieve. */
+export const isPartnerRun = (a: Pick<Activity, "id" | "source">) => a.source === "Partnership" || !!opportunityFor(a.id)?.external;
+/** Featured roles come first in short lists. */
+export const featuredFirst = (a: Activity, b: Activity) => Number(!!opportunityFor(b.id)?.featured) - Number(!!opportunityFor(a.id)?.featured);

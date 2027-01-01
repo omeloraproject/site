@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getActivities, getPeopleByIds, getProjectLinks, formatShortDate, type Activity } from "@/lib/activities";
 import { getPartnershipsById } from "@/lib/partners";
 import { opportunityFor } from "@/lib/opportunities";
-import { JOIN_PATH } from "@/lib/volunteering";
+import { isPartnerRun, JOIN_PATH } from "@/lib/volunteering";
 import type { Org } from "@omelora/sunrise/org-link";
 import { ActivitiesBoard, type BoardListing } from "./activities-board";
 import "./activities.css";
@@ -40,6 +40,7 @@ function toListing(a: Activity, initialsById: Map<string, string>, projects: Rec
       .map((id) => partnerships[id]?.name)
       .filter(Boolean).join(", ") || null,
     source: a.source,
+    outside: isPartnerRun(a),
     category: a.category,
     partnerOrgs: a.partnerIds.flatMap(
       (id) => partnerships[id] ? [partnerships[id]] : []

@@ -25,6 +25,8 @@ export type BoardListing = {
   partners: string | null;
   partnerOrgs: Org[];
   source: "Project" | "Partnership" | "Internal" | null;
+  /** Another organization chooses and trains the volunteers. */
+  outside: boolean;
   category: string | null;
   format: "From home" | "In person" | null;
   location: string | null;
@@ -130,7 +132,7 @@ export function ActivitiesBoard({ listings }: { listings: BoardListing[] }) {
       if (beginner && !l.beginner) return false;
       if (pick.format && l.format !== (pick.format as Format)) return false;
       if (pick.category && l.category !== pick.category) return false;
-      if (pick.source && (l.source === "Partnership" ? "partner" : "omelora") !== pick.source) return false;
+      if (pick.source && (l.outside ? "partner" : "omelora") !== pick.source) return false;
       if (pick.schedule && (l.deadline ? "due" : l.flexible ? "flexible" : "recurring") !== pick.schedule) return false;
       // Work at your own pace fits any amount of time.
       if (time && !(l.minutes === null ? l.flexible : time(l.minutes))) return false;
@@ -175,7 +177,7 @@ export function ActivitiesBoard({ listings }: { listings: BoardListing[] }) {
             <Select aria-label="Schedule" value={pick.schedule} onChange={set("schedule")}><option value="">Any schedule</option><option value="flexible">Flexible and ongoing</option><option value="recurring">Regular commitment</option><option value="due">Has a due date</option></Select>
             <Select aria-label="Language" value={pick.language} onChange={set("language")}><option value="">Any language</option><option value="english">English only</option><option value="other">Uses another language</option>{languages.map((v) => <option key={v} value={v}>{v}</option>)}</Select>
             <Select aria-label="Eligibility" value={pick.eligibility} onChange={set("eligibility")}><option value="">Any eligibility</option><option value="middle">Open to middle school students (13 and up)</option><option value="no-application">No outside application</option></Select>
-            <Select aria-label="Who runs it" value={pick.source} onChange={set("source")}><option value="">Run by anyone</option><option value="omelora">Run by Omelora</option><option value="partner">Run by partners</option></Select>
+            <Select aria-label="Who runs it" value={pick.source} onChange={set("source")}><option value="">Run by anyone</option><option value="omelora">Run by Omelora</option><option value="partner">Run by other organizations</option></Select>
             {anyFull ? <Checkbox checked={full} onChange={(e) => setFull(e.target.checked)}>Include full activities</Checkbox> : null}
           </div>
         </details>

@@ -6,7 +6,8 @@ import { VolunteerKinds } from "@/components/volunteer-kinds";
 import { formatShortDate, getActivities, type Activity } from "@/lib/activities";
 import { BRIDGE_URL } from "@/lib/fundraise";
 import { getPartnershipsById } from "@/lib/partners";
-import { APPLY_URL, isPartnerRun, JOIN_PATH, openActivities } from "@/lib/volunteering";
+import { opportunityFor } from "@/lib/opportunities";
+import { APPLY_URL, isPartnerRun, JOIN_PATH, openActivities, featuredFirst } from "@/lib/volunteering";
 import "../story.css";
 
 export const metadata: Metadata = {
@@ -43,7 +44,7 @@ function OpenList({ items, names }: { items: Activity[]; names?: Record<string, 
     <Rows>
       {items.slice(0, 4).map((a) => (
         <Row key={a.id} href={`/activities/${a.slug}`} link={Link} title={a.title}
-          text={[names && a.partnerIds.flatMap((id) => names[id]?.name ?? []).join(", "), a.format, hours(a), when(a)].filter(Boolean).join(" · ")} />
+          text={[names && (opportunityFor(a.id)?.organization.name ?? a.partnerIds.flatMap((id) => names[id]?.name ?? []).join(", ")), a.format, hours(a), when(a)].filter(Boolean).join(" · ")} />
       ))}
     </Rows>
   );
@@ -52,8 +53,8 @@ function OpenList({ items, names }: { items: Activity[]; names?: Record<string, 
 export default async function VolunteerPage() {
   const [activities, partners] = await Promise.all([getActivities().catch(() => null), getPartnershipsById().catch(() => ({}))]);
   const open = activities && openActivities(activities);
-  const ours = open?.filter((a) => !isPartnerRun(a)) ?? [];
-  const theirs = open?.filter(isPartnerRun) ?? [];
+  const ours = open?.filter((a) => !isPartnerRun(a)).sort(featuredFirst) ?? [];
+  const theirs = open?.filter(isPartnerRun).sort(featuredFirst) ?? [];
   return (
     <main className="st is-narrow">
       <header className="st-hero sr-content-container">
@@ -97,9 +98,9 @@ export default async function VolunteerPage() {
               {ours.length ? <OpenList items={ours} /> : <p className="st-empty">Nothing is open right now. New activities go up through the year.</p>}
             </div>
             <div>
-              <h3 className="st-sub">Run by our partners</h3>
-              <p className="st-small">Education organizations we work with. They choose and train their own volunteers.</p>
-              {theirs.length ? <OpenList items={theirs} names={partners} /> : <p className="st-empty">No partner is looking for volunteers right now.</p>}
+              <h3 className="st-sub">Run by other organizations</h3>
+              <p className="st-small">These education organizations choose and train their own volunteers.</p>
+              {theirs.length ? <OpenList items={theirs} names={partners} /> : <p className="st-empty">No other organization is looking for volunteers right now.</p>}
             </div>
           </div>
         ) : <p className="st-empty">We can&apos;t load activities right now. Please try again soon.</p>}
